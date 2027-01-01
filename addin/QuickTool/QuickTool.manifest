@@ -1,7 +1,7 @@
 {
 	"autodeskProduct": "Fusion",
 	"type": "addin",
-	"id": "5b7a3f0e-2c54-4e0b-9f0b-6d1c1f8e7a21",
+	"id": "03976ffb-9779-443f-ac3f-3324c7ba4cb5",
 	"author": "QuickTool contributors",
 	"description": {
 		"": "QuickTool panel: a docked panel for tool swap, the machine, the tool library and fixtures."

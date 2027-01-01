@@ -1,0 +1,32 @@
+# Audit, types, lint, tests with coverage, build. Every step can fail the run.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      # lib/db.ts fails loud without a connection string; nothing in CI connects
+      # (tests mock the database; the build doesn't query).
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci_not_used
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # High/critical advisories in shipped dependencies fail the run, except
+      # the reasoned, dated exceptions in scripts/audit-gate.mjs.
+      - run: npm run audit:gate
+      - run: npx prisma generate   # the generated client must exist before the type check
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:coverage
+      - run: npm run test:addin   # the Fusion add-in's Python, with a stand-in for Fusion
+      - run: npm run test:presets   # the script that writes presets, the same way
+      - run: npm run build

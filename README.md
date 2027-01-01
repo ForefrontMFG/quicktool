@@ -38,18 +38,25 @@ The quick check grew out of [ToolSwap](https://github.com/ForefrontMFG/ToolSwap)
 
 ## Set up the quick check
 
-1. Download this project.
-2. In Fusion, open **Utilities > Scripts and Add-Ins**, press **+** and choose the
-   `addin/QuickTool` folder.
+1. Download `QuickTool-….zip` from the [newest release](https://github.com/ForefrontMFG/quicktool/releases/latest)
+   and unzip it somewhere it can stay.
+2. In Fusion, open **Utilities > Scripts and Add-Ins**, press **+** and choose the `QuickTool` folder.
 3. Select **QuickTool** and press **Run**. The panel opens on the right.
 4. Under the machine's settings, choose how it's read and type its address.
 
 Your settings are kept in `.quicktool-panel.json` in your home folder.
 
+**To update it,** use **Utilities > Add-Ins > QuickTool: Check for Updates**. It shows what changed,
+installs the new version when you say so, and saves the old one. If you changed the add-in's files
+yourself, or got them with git, it tells you what's new but installs nothing.
+
 ## Set up the full app
 
+Use the add-in from this copy of the project (`addin/QuickTool`) instead of the zip, so the two
+stay the same version.
+
 You need [Node.js](https://nodejs.org) 24, [PostgreSQL](https://www.postgresql.org) 16 or later,
-and the add-in from above. It's used on macOS. Windows and Linux haven't been tried.
+and the add-in. It's used on macOS. Windows and Linux haven't been tried.
 
 ```bash
 git clone https://github.com/ForefrontMFG/quicktool.git

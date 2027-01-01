@@ -15,10 +15,15 @@ jobs:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci_not_used
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the version check below looks at main
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+      - name: The add-in's version goes up when it changes
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/addin_version.py --base "origin/${{ github.base_ref }}"
       - run: npm ci
       # High/critical advisories in shipped dependencies fail the run, except
       # the reasoned, dated exceptions in scripts/audit-gate.mjs.

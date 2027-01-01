@@ -1,0 +1,27 @@
+# When main gets a new add-in version, publish it: Check for Updates in Fusion installs these.
+# The zip holds only the add-in, in a QuickTool folder.
+name: Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Publish the version if it's new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 scripts/addin_version.py)
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "$version is already released."
+            exit 0
+          fi
+          git archive --format=zip --prefix=QuickTool/ -o "QuickTool-$version.zip" HEAD:addin/QuickTool
+          gh release create "v$version" "QuickTool-$version.zip" --target "$GITHUB_SHA" --title "QuickTool $version" --generate-notes

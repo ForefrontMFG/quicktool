@@ -53,6 +53,7 @@
 </details>
 <button type="button" id="check">Check tools</button>
 <div id="result" role="status"></div>
+<p><button type="button" class="plain" id="updates">Check for updates</button></p>
 <script>
   const $ = (id) => document.getElementById(id);
   const inFusion = () => typeof adsk !== 'undefined';
@@ -145,6 +146,7 @@
     if (up && !used && !$('machine').open) await ask('retry');
   };
   $('open').onclick = () => void ask('retry');
+  $('updates').onclick = () => void ask('checkUpdates').catch((e) => say(e.message, 'warn'));
 
   window.fusionJavaScriptHandler = {
     handle(action, data) {

@@ -29,6 +29,7 @@ CMD_ID = 'QuickTool_ShowPanel'
 RELOAD_EVENT_ID = 'QuickTool_Reload'
 FIT_EVENT_ID = 'QuickTool_Fit'
 QUICK_EVENT_ID = 'QuickTool_QuickCheck'
+UPDATE_CMD_ID = 'QuickTool_Update'  # update_ui.py
 APP_HOST, APP_PORT = 'localhost', 3100
 APP_URL = 'http://{}:{}'.format(APP_HOST, APP_PORT)
 QUIT_SECONDS = 10
@@ -173,7 +174,7 @@ def show():
         fit(palette)
         push('documentChanged')  # it missed any switch while it was hidden
         return
-    _off(_palette_handlers)
+    unlisten(_palette_handlers)
     palette = _ui().palettes.add(
         PALETTE_ID, PALETTE_NAME, page_url(),
         True,   # isVisible
@@ -181,8 +182,8 @@ def show():
         True,   # isResizable
         full_width(), 700,
         True)   # useNewWebBrowser: needed for adsk.fusionSendData
-    _on(palette.incomingFromHTML, adsk.core.HTMLEventHandler, _on_html, _palette_handlers)
-    _on(palette.closed, adsk.core.UserInterfaceGeneralEventHandler, _on_closed, _palette_handlers)
+    listen(palette.incomingFromHTML, adsk.core.HTMLEventHandler, _on_html, _palette_handlers)
+    listen(palette.closed, adsk.core.UserInterfaceGeneralEventHandler, _on_closed, _palette_handlers)
     palette.dockingOption = adsk.core.PaletteDockingOptions.PaletteDockOptionsToVerticalOnly
     palette.dockingState = adsk.core.PaletteDockingStates.PaletteDockStateRight
     fit(palette)
@@ -319,6 +320,11 @@ def _on_quick(args):
     push('quickCheck', json.loads(args.additionalInfo))
 
 
+def _check_updates(data):
+    _ui().commandDefinitions.itemById(UPDATE_CMD_ID).execute()  # runs after this request is answered
+    return {}
+
+
 def _app_up(data):
     return {'up': app_is_up()}
 
@@ -344,6 +350,7 @@ ACTIONS = {
     'quickSettings': _quick_settings,
     'quickCheck': _quick_check,
     'appUp': _app_up,
+    'checkUpdates': _check_updates,
     'retry': _retry,
 }
 
@@ -364,7 +371,7 @@ def answer(action, raw):
 
 # --- Events --------------------------------------------------------------------
 
-def _on(event, base, callback, keep):
+def listen(event, base, callback, keep):
     class Handler(base):
         def notify(self, args):
             try:
@@ -376,7 +383,7 @@ def _on(event, base, callback, keep):
     keep.append((event, handler))
 
 
-def _off(keep):
+def unlisten(keep):
     for event, handler in keep:
         try:
             event.remove(handler)
@@ -460,23 +467,23 @@ def start():
     cmd = ui.commandDefinitions.addButtonDefinition(
         CMD_ID, 'QuickTool panel', 'Show the QuickTool panel: tool swap, machine, tool library and fixtures.',
         os.path.join(_HERE, '..', 'resources'))
-    _on(cmd.commandCreated, adsk.core.CommandCreatedEventHandler, _on_button, _handlers)
+    listen(cmd.commandCreated, adsk.core.CommandCreatedEventHandler, _on_button, _handlers)
     bar = _toolbar()
     if bar:
         bar.controls.addCommand(cmd)
 
-    _on(app.registerCustomEvent(RELOAD_EVENT_ID), adsk.core.CustomEventHandler, _on_reload, _handlers)
-    _on(app.registerCustomEvent(FIT_EVENT_ID), adsk.core.CustomEventHandler, _on_fit, _handlers)
-    _on(app.registerCustomEvent(QUICK_EVENT_ID), adsk.core.CustomEventHandler, _on_quick, _handlers)
-    _on(ui.workspacePreDeactivate, adsk.core.WorkspaceEventHandler, _on_leaving_workspace, _handlers)
-    _on(ui.workspaceActivated, adsk.core.WorkspaceEventHandler, _on_workspace, _handlers)
-    _on(app.documentActivated, adsk.core.DocumentEventHandler, _on_document, _handlers)
-    _on(app.documentSaved, adsk.core.DocumentEventHandler, _on_document, _handlers)  # its first save gives it an id
+    listen(app.registerCustomEvent(RELOAD_EVENT_ID), adsk.core.CustomEventHandler, _on_reload, _handlers)
+    listen(app.registerCustomEvent(FIT_EVENT_ID), adsk.core.CustomEventHandler, _on_fit, _handlers)
+    listen(app.registerCustomEvent(QUICK_EVENT_ID), adsk.core.CustomEventHandler, _on_quick, _handlers)
+    listen(ui.workspacePreDeactivate, adsk.core.WorkspaceEventHandler, _on_leaving_workspace, _handlers)
+    listen(ui.workspaceActivated, adsk.core.WorkspaceEventHandler, _on_workspace, _handlers)
+    listen(app.documentActivated, adsk.core.DocumentEventHandler, _on_document, _handlers)
+    listen(app.documentSaved, adsk.core.DocumentEventHandler, _on_document, _handlers)  # its first save gives it an id
     if app.isStartupComplete:
         if is_wanted():
             show()
     else:
-        _on(app.startupCompleted, adsk.core.ApplicationEventHandler, _on_startup, _handlers)
+        listen(app.startupCompleted, adsk.core.ApplicationEventHandler, _on_startup, _handlers)
 
 
 def stop():
@@ -507,5 +514,5 @@ def _clean_up():
             app.unregisterCustomEvent(event_id)
         except Exception:
             pass
-    _off(_palette_handlers)
-    _off(_handlers)
+    unlisten(_palette_handlers)
+    unlisten(_handlers)

@@ -30,6 +30,10 @@ git commit -m "What changed and why"
 git push -u origin short-name-for-the-change
 ```
 
+If you changed anything in `addin/QuickTool`, raise `version` in `QuickTool.manifest` too. Once it's
+merged, GitHub publishes that version and **Check for Updates** offers it to everyone. The pull
+request's title is what they read under "What changed", so write it for them.
+
 Open a pull request on GitHub. Its tests run by themselves, and it can be merged once they pass.
 Delete the branch afterwards.
 

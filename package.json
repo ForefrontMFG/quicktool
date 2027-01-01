@@ -1,0 +1,64 @@
+{
+  "name": "quicktool",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 --port 3100",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 --port 3100",
+    "lint": "eslint",
+    "db:migrate": "prisma migrate dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:presets": "python3 -B helpers/fusion-presets/test_write_presets.py",
+    "test:tag": "python3 -m unittest discover -s helpers/tool-tag -p 'test_*.py'",
+    "test:addin": "python3 -m unittest discover -s addin/tests",
+    "test:coverage": "vitest run --coverage",
+    "fusion:capture": "tsx scripts/capture-fusion.ts",
+    "fusion:backup": "tsx scripts/backup-fusion.ts",
+    "import:plan": "NODE_OPTIONS=--conditions=react-server tsx scripts/import-standard-tools.ts",
+    "import:commit": "NODE_OPTIONS=--conditions=react-server tsx scripts/import-standard-tools.ts --commit",
+    "prepare": "node scripts/ensure-config.mjs",
+    "audit:gate": "node scripts/audit-gate.mjs",
+    "poller": "NODE_OPTIONS=--conditions=react-server tsx scripts/poller.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.30.0",
+    "next": "16.5.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "server-only": "0.0.1",
+    "tailwind-merge": "^3.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^5.0.4",
+    "dotenv": "^17.4.2",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.1",
+    "prisma": "^7.10.1",
+    "tailwindcss": "^4",
+    "tsx": "^4",
+    "typescript": "^5",
+    "vitest": "^5.0.4"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "^3.22.1"
+    },
+    "prisma": {
+      "mysql2": "^3.24.7"
+    }
+  },
+  "description": "Tool library, changeovers and machine tool table for Autodesk Fusion shops",
+  "license": "MIT"
+}

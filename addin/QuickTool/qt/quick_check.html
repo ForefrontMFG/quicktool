@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QuickTool quick check</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #262b2c; color: #edeae0; font: 14px/1.45 -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  h2 { font-size: 13px; margin: 0 0 4px; }
+  p, .soft { color: #b4b7ab; margin: 0 0 10px; }
+  button { font: inherit; font-weight: 600; padding: 8px 14px; border: 0; border-radius: 8px; background: #19b6df; color: #1b1d1b; }
+  button.plain { background: #3a4142; color: #edeae0; }
+  button:disabled { opacity: .5; }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid #19b6df; outline-offset: 2px; }
+  label { display: block; margin: 6px 0; }
+  label.field { color: #b4b7ab; font-size: 13px; }
+  input:not([type=checkbox]), select { display: block; width: 100%; margin-top: 2px; font: inherit; padding: 6px 8px; border: 1px solid #525a5b; border-radius: 6px; background: #1d2122; color: #edeae0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  details, .box { margin: 12px 0; padding: 10px 12px; border: 1px solid #434a4b; border-radius: 8px; }
+  summary { cursor: pointer; }
+  .box { border-left: 3px solid #19b6df; }
+  .box.warn { border-left-color: #e0a33a; }
+  .box.good { border-left-color: #58b368; }
+  .box ul { margin: 0; padding-left: 18px; }
+  #app { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+  #app p { margin: 0; flex: 1; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="app"><p id="appText">The tooling app isn't running. The quick check works without it.</p><button class="plain" type="button" id="open">Try the app</button></div>
+<h1>Quick check</h1>
+<p id="doc">Compares this document's tools with what's in the machine.</p>
+<div id="setups"></div>
+<details id="machine">
+  <summary>Machine</summary>
+  <form id="settings">
+    <label class="field">How it's read
+      <select name="connection"><option value="haas-mtconnect">Haas (MTConnect)</option><option value="csv">CSV file</option></select>
+    </label>
+    <label class="field"><span id="hostLabel">Address</span><input name="host" autocomplete="off" spellcheck="false"></label>
+    <div class="two">
+      <label class="field" id="portField">Port<input name="port" type="number" min="1"></label>
+      <label class="field">Pockets in the changer<input name="pockets" type="number" min="1"></label>
+      <label class="field">First job tool<input name="jobFirst" type="number" min="1"></label>
+      <label class="field">Last job tool<input name="jobLast" type="number" min="1"></label>
+      <label class="field">Probe's number (0: none)<input name="probe" type="number" min="0"></label>
+    </div>
+    <p class="soft">Job tool numbers are used again for every job, so those tools are also compared by length.</p>
+    <button type="submit">Save</button> <span id="saved" class="soft" role="status"></span>
+  </form>
+</details>
+<button type="button" id="check">Check tools</button>
+<div id="result" role="status"></div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const inFusion = () => typeof adsk !== 'undefined';
+  // Fusion answers with a promise in its new browser and with plain text in some versions.
+  async function ask(action, data) {
+    const raw = await adsk.fusionSendData(action, JSON.stringify(data || {}));
+    const answer = JSON.parse(raw);
+    if (!answer.ok) throw new Error(answer.error);
+    return answer.data;
+  }
+  // Names come from the document, so everything goes in as text, never as HTML.
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+  function box(title, lines, cls) {
+    if (lines.length === 0) return;
+    const b = el('div', '', 'box ' + (cls || '')), ul = el('ul');
+    b.append(el('h2', title), ul);
+    lines.forEach((l) => ul.append(el('li', l)));
+    $('result').append(b);
+  }
+  const say = (text, cls) => { $('result').replaceChildren(el('div', text, 'box ' + (cls || ''))); };
+  const named = (t) => `T${t.number} ${t.name}`;
+
+  function show(r) {
+    $('result').replaceChildren();
+    if (r.ready) say('Every tool this job needs is in the machine.', 'good');
+    box('Load', r.load.map(named));
+    box('Swap: another tool has this number now', r.swap.map((t) => `${named(t)}: ${t.machineMm} mm in the machine, ${t.fusionMm} mm in Fusion`), 'warn');
+    box("Can't tell if it's the right tool: no length to compare", r.unsure.map(named), 'warn');
+    box('One number for different tools in this document', r.conflicts.map((c) => `T${c.number}: ${c.names.join(' / ')}`), 'warn');
+    box('No tool number in Fusion', r.unnumbered, 'warn');
+    box("Take out if you like: job tools this document doesn't use", r.doneWith.map((n) => `T${n}`));
+    box("Take out to make room: this document doesn't use them", r.makeRoom.map((n) => `T${n}`));
+    if (r.short > 0) box('Not enough room', [`${r.short} more ${r.short === 1 ? 'tool has' : 'tools have'} to come out, and this document uses everything else that's in.`], 'warn');
+  }
+
+  let waiting = 0, used = false, timer = 0;
+  const stop = () => { clearTimeout(timer); $('check').disabled = false; };
+  $('check').onclick = async () => {
+    const setups = [...document.querySelectorAll('#setups input:checked')].map((i) => i.value);
+    if (setups.length === 0) return say('Choose at least one setup.', 'warn');
+    used = true;
+    $('check').disabled = true;
+    say('Reading the machine…');
+    const id = ++waiting;
+    timer = setTimeout(() => { if (id === waiting) { waiting++; stop(); say("The machine didn't answer in time. Try again.", 'warn'); } }, 20000);
+    try { await ask('quickCheck', { id, setups }); } catch (e) { stop(); say(e.message, 'warn'); }
+  };
+
+  async function loadSetups() {
+    try {
+      const d = await ask('setups');
+      $('doc').textContent = `Compares ${d.documentName} with what's in the machine.`;
+      $('setups').replaceChildren(...d.setups.map((name) => {
+        const label = el('label'), box = el('input');
+        box.type = 'checkbox'; box.value = name; box.checked = true;
+        label.append(box, ' ' + name);
+        return label;
+      }));
+    } catch (e) {
+      $('setups').replaceChildren();
+      $('doc').textContent = e.message;
+    }
+  }
+
+  const form = $('settings');
+  function fields() {
+    const csv = form.connection.value === 'csv';
+    $('hostLabel').textContent = csv ? 'Path of the file' : 'Address';
+    $('portField').hidden = csv;
+  }
+  form.connection.onchange = fields;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const s = {};
+    for (const i of form.elements) if (i.name) s[i.name] = i.type === 'number' ? Number(i.value) : i.value;
+    try { await ask('quickSettings', s); $('saved').textContent = 'Saved'; } catch (err) { $('saved').textContent = err.message; }
+  };
+  async function loadSettings() {
+    const s = await ask('quickSettings');
+    for (const [k, v] of Object.entries(s)) form.elements[k].value = v;
+    $('machine').open = s.host === '';
+    fields();
+  }
+
+  // The app opens by itself as soon as it answers, unless someone is using the quick check.
+  const look = async () => {
+    const { up } = await ask('appUp');
+    $('appText').textContent = up ? 'The tooling app is running.' : "The tooling app isn't running. The quick check works without it.";
+    $('open').textContent = up ? 'Open the app' : 'Try the app';
+    if (up && !used && !$('machine').open) await ask('retry');
+  };
+  $('open').onclick = () => void ask('retry');
+
+  window.fusionJavaScriptHandler = {
+    handle(action, data) {
+      if (action === 'documentChanged') { waiting++; stop(); $('result').replaceChildren(); void loadSetups(); }
+      if (action === 'quickCheck') {
+        const a = JSON.parse(data);
+        if (a.id === waiting) { stop(); if (a.error) say(a.error, 'warn'); else show(a.result); }
+      }
+      return 'OK';
+    },
+  };
+  function start() {
+    void loadSetups(); void loadSettings(); void look();
+    setInterval(() => void look().catch(() => {}), 5000);
+  }
+  // `adsk` can arrive a moment after the page.
+  let tries = 0;
+  (function wait() { if (inFusion()) start(); else if (tries++ < 50) setTimeout(wait, 100); else $('doc').textContent = 'This page only works inside Fusion.'; })();
+</script>
+</body>
+</html>

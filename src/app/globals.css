@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+/* The colours. Light or dark follows the computer's setting (prefers-color-scheme). */
+:root {
+  --bg: #efeee7;
+  --surface: #ffffff;
+  --surface-sunk: #e6e4d9;
+  --ink: #1b1d1b;
+  --ink-soft: #5a5d56;
+  --accent: #0c7896;
+  --accent-ink: #ffffff;
+  --line: #d3d0c3;
+  --line-strong: #b9b6a7;
+  --danger: #b3432b;
+  --warning: #b3841f;
+  --success: #2f7a4d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #262b2c;
+    --surface: #2f3436;
+    --surface-sunk: #1f2324;
+    --ink: #edeae0;
+    --ink-soft: #b4b7ab;
+    --accent: #19b6df;
+    --accent-ink: #1b1d1b;
+    --line: #3c4143;
+    --line-strong: #4c5153;
+    --danger: #e2775a;
+    --warning: #d1a53f;
+    --success: #4f9f6f;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-sunk: var(--surface-sunk);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* One 4/8px spacing + radius system, picked once (perp-build-core
+     "design tokens once" rule) — used via Tailwind's default scale plus
+     these named radii for cards/inputs/buttons. */
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* DEV MODE banner — a deliberate badge, not an eyesore, but unmissable. */
+.dev-mode-banner {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--warning),
+    var(--warning) 10px,
+    color-mix(in srgb, var(--warning) 85%, black) 10px,
+    color-mix(in srgb, var(--warning) 85%, black) 20px
+  );
+  color: #1b1d1b;
+}

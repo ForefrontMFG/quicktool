@@ -1,0 +1,25 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Your shop's own settings and tools
+/quicktool.config.json
+/data/*
+!/data/sample/
+/var/
+
+node_modules/
+.next/
+/out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+/src/generated/prisma
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+.vscode/

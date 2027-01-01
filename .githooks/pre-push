@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+#
+# pre-push hook — block a push when the gate CI runs would fail.
+# Mirrors CI's fast gate: type check + the unit suite. Coverage, audit and the
+# build are left to CI — a failing assertion fails the same without them.
+set -euo pipefail
+
+echo "pre-push: typecheck + tests …"
+
+if ! npm run --silent typecheck; then
+  echo "pre-push: ✗ typecheck failed — push aborted." >&2
+  echo "pre-push: fix the errors, then push again." >&2
+  echo "pre-push: emergency bypass ONLY: git push --no-verify" >&2
+  exit 1
+fi
+
+if ! npm test --silent; then
+  echo "pre-push: ✗ tests failed — push aborted." >&2
+  echo "pre-push: fix the failures, then push again." >&2
+  echo "pre-push: emergency bypass ONLY: git push --no-verify" >&2
+  exit 1
+fi
+
+echo "pre-push: ✓ typecheck + tests passed."

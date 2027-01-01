@@ -1,0 +1,1722 @@
+{
+ "source": "sample",
+ "capturedAt": "2026-01-01T12:00:00.000Z",
+ "libraries": [
+  {
+   "url": "cloud://Standard Tools/Holders",
+   "version": 37,
+   "tools": [
+    {
+     "description": "ER16 100",
+     "gaugeLength": 100,
+     "guid": "baf559ac-f00b-5f4b-bcf2-212b3ae158b0",
+     "product-id": "EX-ER16-100",
+     "product-link": "",
+     "segments": [
+      {
+       "height": 3,
+       "lower-diameter": 24,
+       "upper-diameter": 28
+      },
+      {
+       "height": 78,
+       "lower-diameter": 28,
+       "upper-diameter": 28
+      },
+      {
+       "height": 19,
+       "lower-diameter": 63,
+       "upper-diameter": 63
+      }
+     ],
+     "type": "holder",
+     "unit": "millimeters",
+     "vendor": "Example Holders"
+    },
+    {
+     "description": "ER32 75",
+     "gaugeLength": 75,
+     "guid": "a8e7cf1e-d593-565e-b492-a6e5e71e69bd",
+     "product-id": "EX-ER32-75",
+     "product-link": "",
+     "segments": [
+      {
+       "height": 5,
+       "lower-diameter": 44,
+       "upper-diameter": 50
+      },
+      {
+       "height": 51,
+       "lower-diameter": 50,
+       "upper-diameter": 50
+      },
+      {
+       "height": 19,
+       "lower-diameter": 63,
+       "upper-diameter": 63
+      }
+     ],
+     "type": "holder",
+     "unit": "millimeters",
+     "vendor": "Example Holders"
+    },
+    {
+     "description": "SF10 80",
+     "gaugeLength": 80,
+     "guid": "45aeddc1-26d6-5161-b34e-fd27c772531f",
+     "product-id": "EX-SF10-80",
+     "product-link": "",
+     "segments": [
+      {
+       "height": 50,
+       "lower-diameter": 24,
+       "upper-diameter": 32
+      },
+      {
+       "height": 11,
+       "lower-diameter": 32,
+       "upper-diameter": 32
+      },
+      {
+       "height": 19,
+       "lower-diameter": 63,
+       "upper-diameter": 63
+      }
+     ],
+     "type": "holder",
+     "unit": "millimeters",
+     "vendor": "Example Holders"
+    },
+    {
+     "description": "Shell Mill 22",
+     "gaugeLength": 50,
+     "guid": "2f56afa0-f006-53ab-84fb-78a5002b7b8c",
+     "product-id": "EX-Shell-Mill-22",
+     "product-link": "",
+     "segments": [
+      {
+       "height": 31,
+       "lower-diameter": 48,
+       "upper-diameter": 48
+      },
+      {
+       "height": 19,
+       "lower-diameter": 63,
+       "upper-diameter": 63
+      }
+     ],
+     "type": "holder",
+     "unit": "millimeters",
+     "vendor": "Example Holders"
+    }
+   ]
+  },
+  {
+   "url": "cloud://Standard Tools/End mills",
+   "version": 37,
+   "tools": [
+    {
+     "BMC": "carbide",
+     "GRADE": "Mill Generic",
+     "description": "12MM 3FL R0.5 NF Rough",
+     "expressions": {
+      "holder_description": "'ER32 75'",
+      "holder_vendor": "'Example Holders'",
+      "tool_bodyLength": "40 mm",
+      "tool_description": "'12MM 3FL R0.5 NF Rough'",
+      "tool_diameter": "12 mm",
+      "tool_fluteLength": "26 mm",
+      "tool_overallLength": "83 mm",
+      "tool_productId": "'EX-1201'",
+      "tool_shoulderLength": "26 mm",
+      "tool_vendor": "'Example Tools'"
+     },
+     "geometry": {
+      "CSP": false,
+      "DC": 12,
+      "HAND": true,
+      "LB": 40,
+      "LCF": 26,
+      "NOF": 3,
+      "NT": 1,
+      "OAL": 83,
+      "RE": 0.5,
+      "SFDM": 12,
+      "TP": 0,
+      "assemblyGaugeLength": 115,
+      "maximum-length-below-holder": 83,
+      "shoulder-length": 26,
+      "thread-profile-angle": 60,
+      "tip-diameter": 0,
+      "tip-length": 0,
+      "tip-offset": 0
+     },
+     "guid": "ce974296-f1de-586c-bde8-5c913d78d8c7",
+     "holder": {
+      "description": "ER32 75",
+      "gaugeLength": 75,
+      "guid": "a8e7cf1e-d593-565e-b492-a6e5e71e69bd",
+      "product-id": "EX-ER32-75",
+      "product-link": "",
+      "segments": [
+       {
+        "height": 5,
+        "lower-diameter": 44,
+        "upper-diameter": 50
+       },
+       {
+        "height": 51,
+        "lower-diameter": 50,
+        "upper-diameter": 50
+       },
+       {
+        "height": 19,
+        "lower-diameter": 63,
+        "upper-diameter": 63
+       }
+      ],
+      "type": "holder",
+      "unit": "millimeters",
+      "vendor": "Example Holders"
+     },
+     "post-process": {
+      "break-control": false,
+      "comment": "",
+      "diameter-offset": 21,
+      "length-offset": 21,
+      "live": true,
+      "manual-tool-change": false,
+      "number": 21,
+      "turret": 0
+     },
+     "product-id": "EX-1201",
+     "product-link": "",
+     "start-values": {
+      "presets": [
+       {
+        "description": "",
+        "guid": "1f0ae430-04ed-50c4-be66-a2b030e93704",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 2652.5823848649225,
+        "name": "Non-Ferrous Roughing",
+        "tool-coolant": "flood",
+        "v_c": 100,
+        "v_f": 397.8873577297384,
+        "f_z": 0.05,
+        "v_f_leadIn": 397.8873577297384,
+        "v_f_leadOut": 397.8873577297384,
+        "v_f_transition": 397.8873577297384,
+        "v_f_plunge": 200,
+        "v_f_ramp": 200,
+        "f_n": 0.15000000000000002,
+        "n_ramp": 2652.5823848649225,
+        "ramp-angle": 2,
+        "use-stepdown": false,
+        "use-stepover": false
+       }
+      ]
+     },
+     "type": "bull nose end mill",
+     "unit": "millimeters",
+     "vendor": "Example Tools"
+    },
+    {
+     "BMC": "carbide",
+     "GRADE": "Mill Generic",
+     "description": "10MM 3FL SH NF Finish",
+     "expressions": {
+      "holder_description": "'SF10 80'",
+      "holder_vendor": "'Example Holders'",
+      "tool_bodyLength": "32 mm",
+      "tool_description": "'10MM 3FL SH NF Finish'",
+      "tool_diameter": "10 mm",
+      "tool_fluteLength": "22 mm",
+      "tool_overallLength": "72 mm",
+      "tool_productId": "'EX-1002'",
+      "tool_shoulderLength": "22 mm",
+      "tool_vendor": "'Example Tools'"
+     },
+     "geometry": {
+      "CSP": false,
+      "DC": 10,
+      "HAND": true,
+      "LB": 32,
+      "LCF": 22,
+      "NOF": 3,
+      "NT": 1,
+      "OAL": 72,
+      "RE": 0,
+      "SFDM": 10,
+      "TP": 0,
+      "assemblyGaugeLength": 112,
+      "maximum-length-below-holder": 72,
+      "shoulder-length": 22,
+      "thread-profile-angle": 60,
+      "tip-diameter": 0,
+      "tip-length": 0,
+      "tip-offset": 0
+     },
+     "guid": "47170e7d-59c5-57ad-8480-8bf9777b4074",
+     "holder": {
+      "description": "SF10 80",
+      "gaugeLength": 80,
+      "guid": "45aeddc1-26d6-5161-b34e-fd27c772531f",
+      "product-id": "EX-SF10-80",
+      "product-link": "",
+      "segments": [
+       {
+        "height": 50,
+        "lower-diameter": 24,
+        "upper-diameter": 32
+       },
+       {
+        "height": 11,
+        "lower-diameter": 32,
+        "upper-diameter": 32
+       },
+       {
+        "height": 19,
+        "lower-diameter": 63,
+        "upper-diameter": 63
+       }
+      ],
+      "type": "holder",
+      "unit": "millimeters",
+      "vendor": "Example Holders"
+     },
+     "post-process": {
+      "break-control": false,
+      "comment": "",
+      "diameter-offset": 22,
+      "length-offset": 22,
+      "live": true,
+      "manual-tool-change": false,
+      "number": 22,
+      "turret": 0
+     },
+     "product-id": "EX-1002",
+     "product-link": "",
+     "start-values": {
+      "presets": [
+       {
+        "description": "",
+        "guid": "47bf0095-ab9b-5008-b3c2-f19ede0ef793",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 3183.098861837907,
+        "name": "Non-Ferrous Finishing",
+        "tool-coolant": "flood",
+        "v_c": 100,
+        "v_f": 381.9718634205488,
+        "f_z": 0.04,
+        "v_f_leadIn": 381.9718634205488,
+        "v_f_leadOut": 381.9718634205488,
+        "v_f_transition": 381.9718634205488,
+        "v_f_plunge": 200,
+        "v_f_ramp": 200,
+        "f_n": 0.12,
+        "n_ramp": 3183.098861837907,
+        "ramp-angle": 2,
+        "use-stepdown": false,
+        "use-stepover": false
+       }
+      ]
+     },
+     "type": "flat end mill",
+     "unit": "millimeters",
+     "vendor": "Example Tools"
+    },
+    {
+     "BMC": "carbide",
+     "GRADE": "Mill Generic",
+     "description": "6MM 3FL SH NF",
+     "expressions": {
+      "holder_description": "'ER16 100'",
+      "holder_vendor": "'Example Holders'",
+      "tool_bodyLength": "22 mm",
+      "tool_description": "'6MM 3FL SH NF'",
+      "tool_diameter": "6 mm",
+      "tool_fluteLength": "13 mm",
+      "tool_overallLength": "57 mm",
+      "tool_productId": "'EX-0603'",
+      "tool_shoulderLength": "13 mm",
+      "tool_vendor": "'Example Tools'"
+     },
+     "geometry": {
+      "CSP": false,
+      "DC": 6,
+      "HAND": true,
+      "LB": 22,
+      "LCF": 13,
+      "NOF": 3,
+      "NT": 1,
+      "OAL": 57,
+      "RE": 0,
+      "SFDM": 6,
+      "TP": 0,
+      "assemblyGaugeLength": 122,
+      "maximum-length-below-holder": 57,
+      "shoulder-length": 13,
+      "thread-profile-angle": 60,
+      "tip-diameter": 0,
+      "tip-length": 0,
+      "tip-offset": 0
+     },
+     "guid": "73620380-813a-5ef5-99e1-aec112e42676",
+     "holder": {
+      "description": "ER16 100",
+      "gaugeLength": 100,
+      "guid": "baf559ac-f00b-5f4b-bcf2-212b3ae158b0",
+      "product-id": "EX-ER16-100",
+      "product-link": "",
+      "segments": [
+       {
+        "height": 3,
+        "lower-diameter": 24,
+        "upper-diameter": 28
+       },
+       {
+        "height": 78,
+        "lower-diameter": 28,
+        "upper-diameter": 28
+       },
+       {
+        "height": 19,
+        "lower-diameter": 63,
+        "upper-diameter": 63
+       }
+      ],
+      "type": "holder",
+      "unit": "millimeters",
+      "vendor": "Example Holders"
+     },
+     "post-process": {
+      "break-control": false,
+      "comment": "",
+      "diameter-offset": 23,
+      "length-offset": 23,
+      "live": true,
+      "manual-tool-change": false,
+      "number": 23,
+      "turret": 0
+     },
+     "product-id": "EX-0603",
+     "product-link": "",
+     "start-values": {
+      "presets": [
+       {
+        "description": "",
+        "guid": "b73a3d98-360c-51ae-9a59-7ec1c40dd940",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 5305.164769729845,
+        "name": "Non-Ferrous Roughing",
+        "tool-coolant": "flood",
+        "v_c": 100,
+        "v_f": 318.3098861837907,
+        "f_z": 0.02,
+        "v_f_leadIn": 318.3098861837907,
+        "v_f_leadOut": 318.3098861837907,
+        "v_f_transition": 318.3098861837907,
+        "v_f_plunge": 200,
+        "v_f_ramp": 200,
+        "f_n": 0.06,
+        "n_ramp": 5305.164769729845,
+        "ramp-angle": 2,
+        "use-stepdown": false,
+        "use-stepover": false
+       },
+       {
+        "description": "",
+        "guid": "343cb241-194e-5959-957b-104684f29551",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 5305.164769729845,
+        "name": "Non-Ferrous Finishing",
+        "tool-coolant": "flood",
+        "v_c": 100,
+        "v_f": 318.3098861837907,
+        "f_z": 0.02,
+        "v_f_leadIn": 318.3098861837907,
+        "v_f_leadOut": 318.3098861837907,
+        "v_f_transition": 318.3098861837907,
+        "v_f_plunge": 200,
+        "v_f_ramp": 200,
+        "f_n": 0.06,
+        "n_ramp": 5305.164769729845,
+        "ramp-angle": 2,
+        "use-stepdown": false,
+        "use-stepover": false
+       }
+      ]
+     },
+     "type": "flat end mill",
+     "unit": "millimeters",
+     "vendor": "Example Tools"
+    },
+    {
+     "BMC": "carbide",
+     "GRADE": "Mill Generic",
+     "description": "10MM 5FL R0.5 F Rough",
+     "expressions": {
+      "holder_description": "'ER32 75'",
+      "holder_vendor": "'Example Holders'",
+      "tool_bodyLength": "33 mm",
+      "tool_description": "'10MM 5FL R0.5 F Rough'",
+      "tool_diameter": "10 mm",
+      "tool_fluteLength": "22 mm",
+      "tool_overallLength": "72 mm",
+      "tool_productId": "'EX-1024'",
+      "tool_shoulderLength": "22 mm",
+      "tool_vendor": "'Example Tools'"
+     },
+     "geometry": {
+      "CSP": false,
+      "DC": 10,
+      "HAND": true,
+      "LB": 33,
+      "LCF": 22,
+      "NOF": 5,
+      "NT": 1,
+      "OAL": 72,
+      "RE": 0.5,
+      "SFDM": 10,
+      "TP": 0,
+      "assemblyGaugeLength": 108,
+      "maximum-length-below-holder": 72,
+      "shoulder-length": 22,
+      "thread-profile-angle": 60,
+      "tip-diameter": 0,
+      "tip-length": 0,
+      "tip-offset": 0
+     },
+     "guid": "e16ab097-730e-56c1-ae07-715388447874",
+     "holder": {
+      "description": "ER32 75",
+      "gaugeLength": 75,
+      "guid": "a8e7cf1e-d593-565e-b492-a6e5e71e69bd",
+      "product-id": "EX-ER32-75",
+      "product-link": "",
+      "segments": [
+       {
+        "height": 5,
+        "lower-diameter": 44,
+        "upper-diameter": 50
+       },
+       {
+        "height": 51,
+        "lower-diameter": 50,
+        "upper-diameter": 50
+       },
+       {
+        "height": 19,
+        "lower-diameter": 63,
+        "upper-diameter": 63
+       }
+      ],
+      "type": "holder",
+      "unit": "millimeters",
+      "vendor": "Example Holders"
+     },
+     "post-process": {
+      "break-control": false,
+      "comment": "",
+      "diameter-offset": 24,
+      "length-offset": 24,
+      "live": true,
+      "manual-tool-change": false,
+      "number": 24,
+      "turret": 0
+     },
+     "product-id": "EX-1024",
+     "product-link": "",
+     "start-values": {
+      "presets": [
+       {
+        "description": "",
+        "guid": "b1bd95bd-0558-5a72-be9d-c10e4d95f1c7",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 1591.5494309189535,
+        "name": "Ferrous Roughing",
+        "tool-coolant": "flood",
+        "v_c": 50,
+        "v_f": 238.73241463784302,
+        "f_z": 0.03,
+        "v_f_leadIn": 238.73241463784302,
+        "v_f_leadOut": 238.73241463784302,
+        "v_f_transition": 238.73241463784302,
+        "v_f_plunge": 200,
+        "v_f_ramp": 200,
+        "f_n": 0.15,
+        "n_ramp": 1591.5494309189535,
+        "ramp-angle": 2,
+        "use-stepdown": false,
+        "use-stepover": false
+       },
+       {
+        "description": "",
+        "guid": "4432e0be-cba0-533a-aaf4-a9fc67854511",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 954.9296585513721,
+        "name": "Stainless Roughing",
+        "tool-coolant": "flood",
+        "v_c": 30,
+        "v_f": 95.49296585513721,
+        "f_z": 0.02,
+        "v_f_leadIn": 95.49296585513721,
+        "v_f_leadOut": 95.49296585513721,
+        "v_f_transition": 95.49296585513721,
+        "v_f_plunge": 200,
+        "v_f_ramp": 200,
+        "f_n": 0.1,
+        "n_ramp": 954.9296585513721,
+        "ramp-angle": 2,
+        "use-stepdown": false,
+        "use-stepover": false
+       }
+      ]
+     },
+     "type": "bull nose end mill",
+     "unit": "millimeters",
+     "vendor": "Example Tools"
+    },
+    {
+     "BMC": "carbide",
+     "GRADE": "Mill Generic",
+     "description": "1/4\" 3FL SH NF",
+     "expressions": {
+      "holder_description": "'ER16 100'",
+      "holder_vendor": "'Example Holders'",
+      "tool_bodyLength": "1 in",
+      "tool_description": "'1/4\" 3FL SH NF'",
+      "tool_diameter": "0.25 in",
+      "tool_fluteLength": "0.75 in",
+      "tool_overallLength": "2.5 in",
+      "tool_productId": "'EX-0250'",
+      "tool_shoulderLength": "0.75 in",
+      "tool_vendor": "'Example Tools'"
+     },
+     "geometry": {
+      "CSP": false,
+      "DC": 0.24999999999999997,
+      "HAND": true,
+      "LB": 0.9999999999999999,
+      "LCF": 0.75,
+      "NOF": 3,
+      "NT": 1,
+      "OAL": 2.5,
+      "RE": 0.0,
+      "SFDM": 0.24999999999999997,
+      "TP": 0.0,
+      "assemblyGaugeLength": 4.937007874015748,
+      "maximum-length-below-holder": 2.5,
+      "shoulder-length": 0.75,
+      "thread-profile-angle": 60,
+      "tip-diameter": 0.0,
+      "tip-length": 0,
+      "tip-offset": 0
+     },
+     "guid": "d5da6de1-6755-5698-aa37-d2339dd06e10",
+     "holder": {
+      "description": "ER16 100",
+      "gaugeLength": 3.937007874015748,
+      "guid": "9503fee9-8230-5d5a-9881-3fcde3d4ac12",
+      "product-id": "EX-ER16-100",
+      "product-link": "",
+      "segments": [
+       {
+        "height": 0.11811023622047244,
+        "lower-diameter": 0.9448818897637795,
+        "upper-diameter": 1.1023622047244095
+       },
+       {
+        "height": 3.0708661417322833,
+        "lower-diameter": 1.1023622047244095,
+        "upper-diameter": 1.1023622047244095
+       },
+       {
+        "height": 0.7480314960629921,
+        "lower-diameter": 2.4803149606299213,
+        "upper-diameter": 2.4803149606299213
+       }
+      ],
+      "type": "holder",
+      "unit": "inches",
+      "vendor": "Example Holders"
+     },
+     "post-process": {
+      "break-control": false,
+      "comment": "",
+      "diameter-offset": 25,
+      "length-offset": 25,
+      "live": true,
+      "manual-tool-change": false,
+      "number": 25,
+      "turret": 0
+     },
+     "product-id": "EX-0250",
+     "product-link": "",
+     "start-values": {
+      "presets": [
+       {
+        "description": "",
+        "guid": "077d0e7c-3a13-5598-92a0-c4309b2eebab",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 5012.7541131305625,
+        "name": "Non-Ferrous Finishing",
+        "tool-coolant": "flood",
+        "v_c": 328.0839895013123,
+        "v_f": 11.841151448339911,
+        "f_z": 0.0007874015748031496,
+        "v_f_leadIn": 11.841151448339911,
+        "v_f_leadOut": 11.841151448339911,
+        "v_f_transition": 11.841151448339911,
+        "v_f_plunge": 7.874015748031496,
+        "v_f_ramp": 7.874015748031496,
+        "f_n": 0.002362204724409449,
+        "n_ramp": 5012.7541131305625,
+        "ramp-angle": 2,
+        "use-stepdown": false,
+        "use-stepover": false
+       }
+      ]
+     },
+     "type": "flat end mill",
+     "unit": "inches",
+     "vendor": "Example Tools"
+    },
+    {
+     "BMC": "carbide",
+     "GRADE": "Mill Generic",
+     "description": "6MM 2FL Ball NF",
+     "expressions": {
+      "holder_description": "'ER16 100'",
+      "holder_vendor": "'Example Holders'",
+      "tool_bodyLength": "25 mm",
+      "tool_description": "'6MM 2FL Ball NF'",
+      "tool_diameter": "6 mm",
+      "tool_fluteLength": "12 mm",
+      "tool_overallLength": "57 mm",
+      "tool_productId": "'EX-0626'",
+      "tool_shoulderLength": "12 mm",
+      "tool_vendor": "'Example Tools'"
+     },
+     "geometry": {
+      "CSP": false,
+      "DC": 6,
+      "HAND": true,
+      "LB": 25,
+      "LCF": 12,
+      "NOF": 2,
+      "NT": 1,
+      "OAL": 57,
+      "RE": 3,
+      "SFDM": 6,
+      "TP": 0,
+      "assemblyGaugeLength": 125,
+      "maximum-length-below-holder": 57,
+      "shoulder-length": 12,
+      "thread-profile-angle": 60,
+      "tip-diameter": 0,
+      "tip-length": 0,
+      "tip-offset": 0
+     },
+     "guid": "7f9f207d-ba0b-5a94-81f3-db82bef631d1",
+     "holder": {
+      "description": "ER16 100",
+      "gaugeLength": 100,
+      "guid": "baf559ac-f00b-5f4b-bcf2-212b3ae158b0",
+      "product-id": "EX-ER16-100",
+      "product-link": "",
+      "segments": [
+       {
+        "height": 3,
+        "lower-diameter": 24,
+        "upper-diameter": 28
+       },
+       {
+        "height": 78,
+        "lower-diameter": 28,
+        "upper-diameter": 28
+       },
+       {
+        "height": 19,
+        "lower-diameter": 63,
+        "upper-diameter": 63
+       }
+      ],
+      "type": "holder",
+      "unit": "millimeters",
+      "vendor": "Example Holders"
+     },
+     "post-process": {
+      "break-control": false,
+      "comment": "",
+      "diameter-offset": 26,
+      "length-offset": 26,
+      "live": true,
+      "manual-tool-change": false,
+      "number": 26,
+      "turret": 0
+     },
+     "product-id": "EX-0626",
+     "product-link": "",
+     "start-values": {
+      "presets": [
+       {
+        "description": "",
+        "guid": "8eb19a0e-09f8-5e0c-9e46-9d18520d76dd",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 5305.164769729845,
+        "name": "Non-Ferrous Finishing",
+        "tool-coolant": "flood",
+        "v_c": 100,
+        "v_f": 212.2065907891938,
+        "f_z": 0.02,
+        "v_f_leadIn": 212.2065907891938,
+        "v_f_leadOut": 212.2065907891938,
+        "v_f_transition": 212.2065907891938,
+        "v_f_plunge": 200,
+        "v_f_ramp": 200,
+        "f_n": 0.04,
+        "n_ramp": 5305.164769729845,
+        "ramp-angle": 2,
+        "use-stepdown": false,
+        "use-stepover": false
+       }
+      ]
+     },
+     "type": "ball end mill",
+     "unit": "millimeters",
+     "vendor": "Example Tools"
+    },
+    {
+     "BMC": "carbide",
+     "GRADE": "Mill Generic",
+     "description": "50MM 5FL Face Mill",
+     "expressions": {
+      "holder_description": "'Shell Mill 22'",
+      "holder_vendor": "'Example Holders'",
+      "tool_bodyLength": "40 mm",
+      "tool_description": "'50MM 5FL Face Mill'",
+      "tool_diameter": "50 mm",
+      "tool_fluteLength": "10 mm",
+      "tool_overallLength": "40 mm",
+      "tool_productId": "'EX-5027'",
+      "tool_shoulderLength": "10 mm",
+      "tool_vendor": "'Example Tools'"
+     },
+     "geometry": {
+      "CSP": false,
+      "DC": 50,
+      "HAND": true,
+      "LB": 40,
+      "LCF": 10,
+      "NOF": 5,
+      "NT": 1,
+      "OAL": 40,
+      "RE": 0,
+      "SFDM": 47,
+      "TP": 0,
+      "assemblyGaugeLength": 90,
+      "maximum-length-below-holder": 40,
+      "shoulder-length": 10,
+      "thread-profile-angle": 60,
+      "tip-diameter": 0,
+      "tip-length": 0,
+      "tip-offset": 0,
+      "TA": 0
+     },
+     "guid": "5405c64a-5948-5b20-8657-2268bffcd5f4",
+     "holder": {
+      "description": "Shell Mill 22",
+      "gaugeLength": 50,
+      "guid": "2f56afa0-f006-53ab-84fb-78a5002b7b8c",
+      "product-id": "EX-Shell-Mill-22",
+      "product-link": "",
+      "segments": [
+       {
+        "height": 31,
+        "lower-diameter": 48,
+        "upper-diameter": 48
+       },
+       {
+        "height": 19,
+        "lower-diameter": 63,
+        "upper-diameter": 63
+       }
+      ],
+      "type": "holder",
+      "unit": "millimeters",
+      "vendor": "Example Holders"
+     },
+     "post-process": {
+      "break-control": false,
+      "comment": "",
+      "diameter-offset": 27,
+      "length-offset": 27,
+      "live": true,
+      "manual-tool-change": false,
+      "number": 27,
+      "turret": 0
+     },
+     "product-id": "EX-5027",
+     "product-link": "",
+     "start-values": {
+      "presets": [
+       {
+        "description": "",
+        "guid": "96ff8970-0d63-5cd3-a1f3-15cfc405b704",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 636.6197723675814,
+        "name": "Non-Ferrous Facing",
+        "tool-coolant": "flood",
+        "v_c": 100,
+        "v_f": 159.15494309189535,
+        "f_z": 0.05,
+        "v_f_leadIn": 159.15494309189535,
+        "v_f_leadOut": 159.15494309189535,
+        "v_f_transition": 159.15494309189535,
+        "v_f_plunge": 200,
+        "v_f_ramp": 200,
+        "f_n": 0.25,
+        "n_ramp": 636.6197723675814,
+        "ramp-angle": 2,
+        "use-stepdown": false,
+        "use-stepover": false
+       }
+      ]
+     },
+     "type": "face mill",
+     "unit": "millimeters",
+     "vendor": "Example Tools"
+    }
+   ]
+  },
+  {
+   "url": "cloud://Standard Tools/Chamfer and spot",
+   "version": 37,
+   "tools": [
+    {
+     "BMC": "carbide",
+     "GRADE": "Mill Generic",
+     "description": "6MM 90° Chamfer",
+     "expressions": {
+      "holder_description": "'ER16 100'",
+      "holder_vendor": "'Example Holders'",
+      "tool_bodyLength": "22 mm",
+      "tool_description": "'6MM 90° Chamfer'",
+      "tool_diameter": "6 mm",
+      "tool_fluteLength": "3 mm",
+      "tool_overallLength": "57 mm",
+      "tool_productId": "'EX-0631'",
+      "tool_shoulderLength": "3 mm",
+      "tool_vendor": "'Example Tools'"
+     },
+     "geometry": {
+      "CSP": false,
+      "DC": 6,
+      "HAND": true,
+      "LB": 22,
+      "LCF": 3,
+      "NOF": 3,
+      "NT": 1,
+      "OAL": 57,
+      "RE": 0,
+      "SFDM": 6,
+      "TP": 0,
+      "assemblyGaugeLength": 122,
+      "maximum-length-below-holder": 57,
+      "shoulder-length": 3,
+      "thread-profile-angle": 60,
+      "tip-diameter": 0,
+      "tip-length": 0,
+      "tip-offset": 0,
+      "TA": 45
+     },
+     "guid": "d2815a5e-8312-5352-b60a-a44ad45757c2",
+     "holder": {
+      "description": "ER16 100",
+      "gaugeLength": 100,
+      "guid": "baf559ac-f00b-5f4b-bcf2-212b3ae158b0",
+      "product-id": "EX-ER16-100",
+      "product-link": "",
+      "segments": [
+       {
+        "height": 3,
+        "lower-diameter": 24,
+        "upper-diameter": 28
+       },
+       {
+        "height": 78,
+        "lower-diameter": 28,
+        "upper-diameter": 28
+       },
+       {
+        "height": 19,
+        "lower-diameter": 63,
+        "upper-diameter": 63
+       }
+      ],
+      "type": "holder",
+      "unit": "millimeters",
+      "vendor": "Example Holders"
+     },
+     "post-process": {
+      "break-control": false,
+      "comment": "",
+      "diameter-offset": 31,
+      "length-offset": 31,
+      "live": true,
+      "manual-tool-change": false,
+      "number": 31,
+      "turret": 0
+     },
+     "product-id": "EX-0631",
+     "product-link": "",
+     "start-values": {
+      "presets": [
+       {
+        "description": "",
+        "guid": "e2993c4d-0041-5277-beb8-3f3d8b9fddf3",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 3183.098861837907,
+        "name": "Non-Ferrous",
+        "tool-coolant": "flood",
+        "v_c": 60,
+        "v_f": 190.9859317102744,
+        "f_z": 0.02,
+        "v_f_leadIn": 190.9859317102744,
+        "v_f_leadOut": 190.9859317102744,
+        "v_f_transition": 190.9859317102744,
+        "v_f_plunge": 200,
+        "v_f_ramp": 200,
+        "f_n": 0.06,
+        "n_ramp": 3183.098861837907,
+        "ramp-angle": 2,
+        "use-stepdown": false,
+        "use-stepover": false
+       }
+      ]
+     },
+     "type": "chamfer mill",
+     "unit": "millimeters",
+     "vendor": "Example Tools"
+    },
+    {
+     "BMC": "carbide",
+     "GRADE": "Mill Generic",
+     "description": "6MM 90° Spot",
+     "expressions": {
+      "holder_description": "'ER16 100'",
+      "holder_vendor": "'Example Holders'",
+      "tool_bodyLength": "25 mm",
+      "tool_description": "'6MM 90° Spot'",
+      "tool_diameter": "6 mm",
+      "tool_fluteLength": "3 mm",
+      "tool_overallLength": "66 mm",
+      "tool_productId": "'EX-0632'",
+      "tool_shoulderLength": "3 mm",
+      "tool_vendor": "'Example Tools'"
+     },
+     "geometry": {
+      "CSP": false,
+      "DC": 6,
+      "HAND": true,
+      "LB": 25,
+      "LCF": 3,
+      "NOF": 2,
+      "NT": 1,
+      "OAL": 66,
+      "RE": 0,
+      "SFDM": 6,
+      "TP": 0,
+      "assemblyGaugeLength": 125,
+      "maximum-length-below-holder": 66,
+      "shoulder-length": 3,
+      "thread-profile-angle": 60,
+      "tip-diameter": 0,
+      "tip-length": 0,
+      "tip-offset": 0,
+      "SIG": 90
+     },
+     "guid": "74ace638-31ae-5b97-9db5-8c965123f10c",
+     "holder": {
+      "description": "ER16 100",
+      "gaugeLength": 100,
+      "guid": "baf559ac-f00b-5f4b-bcf2-212b3ae158b0",
+      "product-id": "EX-ER16-100",
+      "product-link": "",
+      "segments": [
+       {
+        "height": 3,
+        "lower-diameter": 24,
+        "upper-diameter": 28
+       },
+       {
+        "height": 78,
+        "lower-diameter": 28,
+        "upper-diameter": 28
+       },
+       {
+        "height": 19,
+        "lower-diameter": 63,
+        "upper-diameter": 63
+       }
+      ],
+      "type": "holder",
+      "unit": "millimeters",
+      "vendor": "Example Holders"
+     },
+     "post-process": {
+      "break-control": false,
+      "comment": "",
+      "diameter-offset": 32,
+      "length-offset": 32,
+      "live": true,
+      "manual-tool-change": false,
+      "number": 32,
+      "turret": 0
+     },
+     "product-id": "EX-0632",
+     "product-link": "",
+     "start-values": {
+      "presets": [
+       {
+        "description": "",
+        "guid": "090ac401-47e7-59a5-b52d-1edf589517ed",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 2652.5823848649225,
+        "name": "Non-Ferrous",
+        "tool-coolant": "flood",
+        "v_c": 50,
+        "v_f": 0.0,
+        "f_z": 0,
+        "v_f_leadIn": 0.0,
+        "v_f_leadOut": 0.0,
+        "v_f_transition": 0.0,
+        "v_f_plunge": 150,
+        "v_f_ramp": 0,
+        "use-feed-per-revolution": false,
+        "v_f_retract": 1000
+       }
+      ]
+     },
+     "type": "spot drill",
+     "unit": "millimeters",
+     "vendor": "Example Tools"
+    }
+   ]
+  },
+  {
+   "url": "cloud://Standard Tools/Drills",
+   "version": 37,
+   "tools": [
+    {
+     "BMC": "carbide",
+     "GRADE": "Mill Generic",
+     "description": "5MM 5XD TSC Drill",
+     "expressions": {
+      "holder_description": "'ER16 100'",
+      "holder_vendor": "'Example Holders'",
+      "tool_bodyLength": "45 mm",
+      "tool_description": "'5MM 5XD TSC Drill'",
+      "tool_diameter": "5 mm",
+      "tool_fluteLength": "38 mm",
+      "tool_overallLength": "82 mm",
+      "tool_productId": "'EX-0541'",
+      "tool_shoulderLength": "44 mm",
+      "tool_vendor": "'Example Tools'"
+     },
+     "geometry": {
+      "CSP": false,
+      "DC": 5,
+      "HAND": true,
+      "LB": 45,
+      "LCF": 38,
+      "NOF": 2,
+      "NT": 1,
+      "OAL": 82,
+      "RE": 0,
+      "SFDM": 6,
+      "TP": 0,
+      "assemblyGaugeLength": 145,
+      "maximum-length-below-holder": 82,
+      "shoulder-length": 44,
+      "thread-profile-angle": 60,
+      "tip-diameter": 0,
+      "tip-length": 0,
+      "tip-offset": 0,
+      "SIG": 140
+     },
+     "guid": "6c422213-83ff-554d-982a-5559f5942269",
+     "holder": {
+      "description": "ER16 100",
+      "gaugeLength": 100,
+      "guid": "baf559ac-f00b-5f4b-bcf2-212b3ae158b0",
+      "product-id": "EX-ER16-100",
+      "product-link": "",
+      "segments": [
+       {
+        "height": 3,
+        "lower-diameter": 24,
+        "upper-diameter": 28
+       },
+       {
+        "height": 78,
+        "lower-diameter": 28,
+        "upper-diameter": 28
+       },
+       {
+        "height": 19,
+        "lower-diameter": 63,
+        "upper-diameter": 63
+       }
+      ],
+      "type": "holder",
+      "unit": "millimeters",
+      "vendor": "Example Holders"
+     },
+     "post-process": {
+      "break-control": false,
+      "comment": "",
+      "diameter-offset": 41,
+      "length-offset": 41,
+      "live": true,
+      "manual-tool-change": false,
+      "number": 41,
+      "turret": 0
+     },
+     "product-id": "EX-0541",
+     "product-link": "",
+     "start-values": {
+      "presets": [
+       {
+        "description": "",
+        "guid": "ea219591-98ce-583b-ba13-43bc2b6271c0",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 3819.7186342054883,
+        "name": "Non-Ferrous",
+        "tool-coolant": "tool",
+        "v_c": 60,
+        "v_f": 0.0,
+        "f_z": 0,
+        "v_f_leadIn": 0.0,
+        "v_f_leadOut": 0.0,
+        "v_f_transition": 0.0,
+        "v_f_plunge": 300,
+        "v_f_ramp": 0,
+        "use-feed-per-revolution": false,
+        "v_f_retract": 1000
+       },
+       {
+        "description": "",
+        "guid": "be0b31df-c677-56ac-82ed-2022d3eec138",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 2546.4790894703256,
+        "name": "Ferrous",
+        "tool-coolant": "tool",
+        "v_c": 40,
+        "v_f": 0.0,
+        "f_z": 0,
+        "v_f_leadIn": 0.0,
+        "v_f_leadOut": 0.0,
+        "v_f_transition": 0.0,
+        "v_f_plunge": 150,
+        "v_f_ramp": 0,
+        "use-feed-per-revolution": false,
+        "v_f_retract": 1000
+       }
+      ]
+     },
+     "type": "drill",
+     "unit": "millimeters",
+     "vendor": "Example Tools"
+    },
+    {
+     "BMC": "carbide",
+     "GRADE": "Mill Generic",
+     "description": "6.8MM 5XD TSC Drill",
+     "expressions": {
+      "holder_description": "'ER16 100'",
+      "holder_vendor": "'Example Holders'",
+      "tool_bodyLength": "56 mm",
+      "tool_description": "'6.8MM 5XD TSC Drill'",
+      "tool_diameter": "6.8 mm",
+      "tool_fluteLength": "46 mm",
+      "tool_overallLength": "91 mm",
+      "tool_productId": "'EX-0642'",
+      "tool_shoulderLength": "53 mm",
+      "tool_vendor": "'Example Tools'"
+     },
+     "geometry": {
+      "CSP": false,
+      "DC": 6.8,
+      "HAND": true,
+      "LB": 56,
+      "LCF": 46,
+      "NOF": 2,
+      "NT": 1,
+      "OAL": 91,
+      "RE": 0,
+      "SFDM": 8,
+      "TP": 0,
+      "assemblyGaugeLength": 156,
+      "maximum-length-below-holder": 91,
+      "shoulder-length": 53,
+      "thread-profile-angle": 60,
+      "tip-diameter": 0,
+      "tip-length": 0,
+      "tip-offset": 0,
+      "SIG": 140
+     },
+     "guid": "c8862a32-4453-58ac-9a99-4357f6ba44d5",
+     "holder": {
+      "description": "ER16 100",
+      "gaugeLength": 100,
+      "guid": "baf559ac-f00b-5f4b-bcf2-212b3ae158b0",
+      "product-id": "EX-ER16-100",
+      "product-link": "",
+      "segments": [
+       {
+        "height": 3,
+        "lower-diameter": 24,
+        "upper-diameter": 28
+       },
+       {
+        "height": 78,
+        "lower-diameter": 28,
+        "upper-diameter": 28
+       },
+       {
+        "height": 19,
+        "lower-diameter": 63,
+        "upper-diameter": 63
+       }
+      ],
+      "type": "holder",
+      "unit": "millimeters",
+      "vendor": "Example Holders"
+     },
+     "post-process": {
+      "break-control": false,
+      "comment": "",
+      "diameter-offset": 42,
+      "length-offset": 42,
+      "live": true,
+      "manual-tool-change": false,
+      "number": 42,
+      "turret": 0
+     },
+     "product-id": "EX-0642",
+     "product-link": "",
+     "start-values": {
+      "presets": [
+       {
+        "description": "",
+        "guid": "2c8c2179-0e93-5df4-a592-4a4ad1dab13a",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 2808.6166427981534,
+        "name": "Non-Ferrous",
+        "tool-coolant": "tool",
+        "v_c": 60,
+        "v_f": 0.0,
+        "f_z": 0,
+        "v_f_leadIn": 0.0,
+        "v_f_leadOut": 0.0,
+        "v_f_transition": 0.0,
+        "v_f_plunge": 300,
+        "v_f_ramp": 0,
+        "use-feed-per-revolution": false,
+        "v_f_retract": 1000
+       }
+      ]
+     },
+     "type": "drill",
+     "unit": "millimeters",
+     "vendor": "Example Tools"
+    },
+    {
+     "BMC": "carbide",
+     "GRADE": "Mill Generic",
+     "description": "12MM 3XD Insert Drill",
+     "expressions": {
+      "holder_description": "'ER32 75'",
+      "holder_vendor": "'Example Holders'",
+      "tool_bodyLength": "62 mm",
+      "tool_description": "'12MM 3XD Insert Drill'",
+      "tool_diameter": "12 mm",
+      "tool_fluteLength": "38 mm",
+      "tool_overallLength": "105 mm",
+      "tool_productId": "'EX-1243'",
+      "tool_shoulderLength": "42 mm",
+      "tool_vendor": "'Example Tools'"
+     },
+     "geometry": {
+      "CSP": false,
+      "DC": 12,
+      "HAND": true,
+      "LB": 62,
+      "LCF": 38,
+      "NOF": 2,
+      "NT": 1,
+      "OAL": 105,
+      "RE": 0,
+      "SFDM": 16,
+      "TP": 0,
+      "assemblyGaugeLength": 137,
+      "maximum-length-below-holder": 105,
+      "shoulder-length": 42,
+      "thread-profile-angle": 60,
+      "tip-diameter": 0,
+      "tip-length": 0,
+      "tip-offset": 0,
+      "SIG": 180
+     },
+     "guid": "7b93a1cf-5682-57a5-a5ed-5f3851c76bf7",
+     "holder": {
+      "description": "ER32 75",
+      "gaugeLength": 75,
+      "guid": "a8e7cf1e-d593-565e-b492-a6e5e71e69bd",
+      "product-id": "EX-ER32-75",
+      "product-link": "",
+      "segments": [
+       {
+        "height": 5,
+        "lower-diameter": 44,
+        "upper-diameter": 50
+       },
+       {
+        "height": 51,
+        "lower-diameter": 50,
+        "upper-diameter": 50
+       },
+       {
+        "height": 19,
+        "lower-diameter": 63,
+        "upper-diameter": 63
+       }
+      ],
+      "type": "holder",
+      "unit": "millimeters",
+      "vendor": "Example Holders"
+     },
+     "post-process": {
+      "break-control": false,
+      "comment": "",
+      "diameter-offset": 43,
+      "length-offset": 43,
+      "live": true,
+      "manual-tool-change": false,
+      "number": 43,
+      "turret": 0
+     },
+     "product-id": "EX-1243",
+     "product-link": "",
+     "start-values": {
+      "presets": [
+       {
+        "description": "",
+        "guid": "17b66130-7405-5da4-a333-b637c4783ca5",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 1326.2911924324612,
+        "name": "Ferrous",
+        "tool-coolant": "flood",
+        "v_c": 50,
+        "v_f": 0.0,
+        "f_z": 0,
+        "v_f_leadIn": 0.0,
+        "v_f_leadOut": 0.0,
+        "v_f_transition": 0.0,
+        "v_f_plunge": 80,
+        "v_f_ramp": 0,
+        "use-feed-per-revolution": false,
+        "v_f_retract": 1000
+       }
+      ]
+     },
+     "type": "drill",
+     "unit": "millimeters",
+     "vendor": "Example Tools"
+    }
+   ]
+  },
+  {
+   "url": "cloud://Standard Tools/Taps",
+   "version": 37,
+   "tools": [
+    {
+     "BMC": "carbide",
+     "GRADE": "Mill Generic",
+     "description": "M6x1 Form Tap",
+     "expressions": {
+      "holder_description": "'ER16 100'",
+      "holder_vendor": "'Example Holders'",
+      "tool_bodyLength": "50 mm",
+      "tool_description": "'M6x1 Form Tap'",
+      "tool_diameter": "6 mm",
+      "tool_fluteLength": "15 mm",
+      "tool_overallLength": "80 mm",
+      "tool_productId": "'EX-0651'",
+      "tool_shoulderLength": "15 mm",
+      "tool_vendor": "'Example Tools'"
+     },
+     "geometry": {
+      "CSP": false,
+      "DC": 6,
+      "HAND": true,
+      "LB": 50,
+      "LCF": 15,
+      "NOF": 4,
+      "NT": 1,
+      "OAL": 80,
+      "RE": 0,
+      "SFDM": 6,
+      "TP": 1,
+      "assemblyGaugeLength": 150,
+      "maximum-length-below-holder": 80,
+      "shoulder-length": 15,
+      "thread-profile-angle": 60,
+      "tip-diameter": 0,
+      "tip-length": 0,
+      "tip-offset": 0,
+      "SIG": 0
+     },
+     "guid": "b5acbdf4-1651-59c7-bda7-db492ea40a05",
+     "holder": {
+      "description": "ER16 100",
+      "gaugeLength": 100,
+      "guid": "baf559ac-f00b-5f4b-bcf2-212b3ae158b0",
+      "product-id": "EX-ER16-100",
+      "product-link": "",
+      "segments": [
+       {
+        "height": 3,
+        "lower-diameter": 24,
+        "upper-diameter": 28
+       },
+       {
+        "height": 78,
+        "lower-diameter": 28,
+        "upper-diameter": 28
+       },
+       {
+        "height": 19,
+        "lower-diameter": 63,
+        "upper-diameter": 63
+       }
+      ],
+      "type": "holder",
+      "unit": "millimeters",
+      "vendor": "Example Holders"
+     },
+     "post-process": {
+      "break-control": false,
+      "comment": "",
+      "diameter-offset": 51,
+      "length-offset": 51,
+      "live": true,
+      "manual-tool-change": false,
+      "number": 51,
+      "turret": 0
+     },
+     "product-id": "EX-0651",
+     "product-link": "",
+     "start-values": {
+      "presets": [
+       {
+        "description": "",
+        "guid": "8683aa51-952f-50a7-ae0a-2162d1c45b32",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 530.5164769729845,
+        "name": "Non-Ferrous",
+        "tool-coolant": "flood",
+        "v_c": 10,
+        "v_f": 0.0,
+        "f_z": 0,
+        "v_f_leadIn": 0.0,
+        "v_f_leadOut": 0.0,
+        "v_f_transition": 0.0,
+        "v_f_plunge": 0,
+        "v_f_ramp": 0,
+        "use-feed-per-revolution": false,
+        "v_f_retract": 1000
+       }
+      ]
+     },
+     "type": "tap right hand",
+     "unit": "millimeters",
+     "vendor": "Example Tools"
+    },
+    {
+     "BMC": "carbide",
+     "GRADE": "Mill Generic",
+     "description": "1/4-20 Cut Tap",
+     "expressions": {
+      "holder_description": "'ER16 100'",
+      "holder_vendor": "'Example Holders'",
+      "tool_bodyLength": "2 in",
+      "tool_description": "'1/4-20 Cut Tap'",
+      "tool_diameter": "0.25 in",
+      "tool_fluteLength": "0.75 in",
+      "tool_overallLength": "3.5 in",
+      "tool_productId": "'EX-0252'",
+      "tool_shoulderLength": "0.75 in",
+      "tool_vendor": "'Example Tools'"
+     },
+     "geometry": {
+      "CSP": false,
+      "DC": 0.24999999999999997,
+      "HAND": true,
+      "LB": 1.9999999999999998,
+      "LCF": 0.75,
+      "NOF": 3,
+      "NT": 1,
+      "OAL": 3.5,
+      "RE": 0.0,
+      "SFDM": 0.19685039370078738,
+      "TP": 0.05,
+      "assemblyGaugeLength": 5.937007874015748,
+      "maximum-length-below-holder": 3.5,
+      "shoulder-length": 0.75,
+      "thread-profile-angle": 60,
+      "tip-diameter": 0.0,
+      "tip-length": 0,
+      "tip-offset": 0,
+      "SIG": 0
+     },
+     "guid": "248d46e7-43fc-5149-a0de-74563a32e3ec",
+     "holder": {
+      "description": "ER16 100",
+      "gaugeLength": 3.937007874015748,
+      "guid": "9503fee9-8230-5d5a-9881-3fcde3d4ac12",
+      "product-id": "EX-ER16-100",
+      "product-link": "",
+      "segments": [
+       {
+        "height": 0.11811023622047244,
+        "lower-diameter": 0.9448818897637795,
+        "upper-diameter": 1.1023622047244095
+       },
+       {
+        "height": 3.0708661417322833,
+        "lower-diameter": 1.1023622047244095,
+        "upper-diameter": 1.1023622047244095
+       },
+       {
+        "height": 0.7480314960629921,
+        "lower-diameter": 2.4803149606299213,
+        "upper-diameter": 2.4803149606299213
+       }
+      ],
+      "type": "holder",
+      "unit": "inches",
+      "vendor": "Example Holders"
+     },
+     "post-process": {
+      "break-control": false,
+      "comment": "",
+      "diameter-offset": 52,
+      "length-offset": 52,
+      "live": true,
+      "manual-tool-change": false,
+      "number": 52,
+      "turret": 0
+     },
+     "product-id": "EX-0252",
+     "product-link": "",
+     "start-values": {
+      "presets": [
+       {
+        "description": "",
+        "guid": "399d8a25-9d29-54e8-8310-dbf1ba3cc2b9",
+        "material": {
+         "category": "all",
+         "query": "",
+         "use-hardness": false
+        },
+        "n": 401.020329050445,
+        "name": "Non-Ferrous",
+        "tool-coolant": "flood",
+        "v_c": 26.246719160104984,
+        "v_f": 0.0,
+        "f_z": 0.0,
+        "v_f_leadIn": 0.0,
+        "v_f_leadOut": 0.0,
+        "v_f_transition": 0.0,
+        "v_f_plunge": 0.0,
+        "v_f_ramp": 0.0,
+        "use-feed-per-revolution": false,
+        "v_f_retract": 39.37007874015748
+       }
+      ]
+     },
+     "type": "tap right hand",
+     "unit": "inches",
+     "vendor": "Example Tools"
+    }
+   ]
+  }
+ ]
+}

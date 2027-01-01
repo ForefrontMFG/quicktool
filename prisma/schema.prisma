@@ -1,0 +1,786 @@
+// QuickTool's tables.
+//
+// Units: every length column is millimetres. A cutter's own unit
+// (ComponentItem.nativeUnit) only changes how its dimensions are entered and
+// shown; storage is always mm.
+//
+// Phase 1 (library + import) uses: ComponentItem, BinAssignment,
+// RtaDefinition, RtaBuild, Machine, ToolSlot, ImportResolution, ImportRun.
+// The rest is schema only until its phase.
+//
+// Partial unique indexes Prisma's DSL can't express live in the
+// hand-edited migration `*_partial_unique_indexes` (one BUILT build per
+// RTA, one open/reserved row per bin, one open bin per item).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Components and inventory ──────────────────────────────
+
+enum ComponentKind {
+  HOLDER
+  COLLET
+  EXTENSION
+  CUTTER
+  /// Probes, chip fans and anything else that rides in a holder but isn't a cutter.
+  OTHER
+  /// The body of an insert tool: a drill, face mill or saw body. It's what Fusion
+  /// knows (maker, part #, geometry), so programs match on it. The carbide is INSERT.
+  BODY
+  /// A carbide insert: the cutter of an insert tool, with the CT # and the bin.
+  INSERT
+  NUT
+  PULL_STUD
+  SCREW
+  WRENCH
+}
+
+/// What the holder's collet size doesn't say: the series and
+/// size follow from the holder and the shank (src/lib/collets.ts).
+enum ColletType {
+  STANDARD
+  SEALED
+  COOLANT_PORT
+  TAP
+}
+
+enum LengthUnit {
+  MM
+  INCH
+}
+
+enum ReorderMethod {
+  NONE
+  MIN_MAX
+  KANBAN
+}
+
+/// Cutter length style for names; standard is left
+/// out of names.
+enum LengthStyle {
+  STUB
+  STANDARD
+  LONG
+  REACH
+}
+
+enum ItemStatus {
+  ACTIVE
+  /// Replaced, using up remaining stock: no reorders, still buildable.
+  PHASING_OUT
+  /// No stock in the bin, no new builds.
+  RETIRED
+}
+
+/// A catalog item you stock: a holder, collet, extension or cutting tool,
+/// identified by manufacturer + part number.
+model ComponentItem {
+  id                      String          @id @default(cuid())
+  kind                    ComponentKind
+  manufacturer            String
+  /// Null when the source (e.g. Fusion) has none. Uniqueness on
+  /// manufacturer + part number only holds once it's filled in; the import
+  /// sends items without one to the review queue.
+  partNumber              String?
+  /// The standard name for cutters, e.g.
+  /// `1/4" 5FL LBS 2 R.01`; the catalog description for holders.
+  description             String
+  /// The name the item had in Fusion, kept so old names still find it.
+  fusionName              String?
+  /// CUTTER: stub / standard / long / reach. Not in Fusion's geometry, so
+  /// it's held here and drives the name.
+  lengthStyle             LengthStyle?
+  /// CUTTER, reach only: length below shank, the maker's l3 / neck length
+  /// (never l4 to the shank).
+  lbsMm                   Decimal?        @db.Decimal(10, 4)
+  /// Kind-specific geometry, always in mm (src/lib/geometry.ts has the
+  /// shapes): HOLDER gaugeLengthMm + profile; CUTTER fusionType,
+  /// diameterMm, flutes, fluteLengthMm, oalMm, shankMm, cornerRadiusMm,
+  /// tipAngleDeg, toolMaterial.
+  geometry                Json
+  /// How the item's own dimensions are entered and shown (a 1/2" end mill
+  /// shows 0.500"). Offsets, gauge lengths and wear are always mm.
+  nativeUnit              LengthUnit      @default(MM)
+  supplierName            String?
+  supplierPartNumber      String?
+  /// In your currency. Decimal, never a float.
+  unitCost                Decimal?        @db.Decimal(10, 2)
+  leadTimeDays            Int?
+  reorderMethod           ReorderMethod   @default(NONE)
+  minQty                  Int?
+  maxQty                  Int?
+  kanbanBinQty            Int?
+  kanbanCards             Int?
+  /// CUTTER only: permanent cutting tool # (CT #), never reused. Where it
+  /// lives is a separate BinAssignment, so the bin can change without
+  /// changing the tool's identity.
+  cuttingToolNumber       Int?            @unique
+  /// BODY: the CT # it had as a cutter, before its inserts were split off. Its
+  /// inserts have it now, or nobody does (they had their own); never given out again.
+  formerCuttingToolNumber Int?            @unique
+  /// Holders, collets, extensions: free-text location for now.
+  storageLocation         String?
+  /// Cached from the InventoryTxn ledger; the ledger is the truth.
+  qtyOnShelf              Int             @default(0)
+  qtyInBuilds             Int             @default(0)
+  status                  ItemStatus      @default(ACTIVE)
+  /// Set when a better tool replaces this one.
+  supersededById          String?
+  supersededBy            ComponentItem?  @relation("Supersedes", fields: [supersededById], references: [id])
+  supersedes              ComponentItem[] @relation("Supersedes")
+  retiredAt               DateTime?
+  /// How the Fusion import recognises this item on a re-run
+  /// (src/lib/import/plan.ts): "holder:<fusion guid>",
+  /// "cutter:<manufacturer>|<part #>" or "cutter:tool:<fusion guid>".
+  importKey               String?         @unique
+  notes                   String?
+  createdAt               DateTime        @default(now())
+  updatedAt               DateTime        @updatedAt
+
+  inventoryTxns  InventoryTxn[]
+  binAssignments BinAssignment[]
+  holderOf       RtaDefinition[] @relation("RtaHolder")
+  colletOf       RtaDefinition[] @relation("RtaCollet")
+  cutterOf       RtaDefinition[] @relation("RtaCutter")
+  extensionOf    RtaExtension[]
+  insertOf       RtaInsert[]
+  /// BODY: where it takes inserts, and how many.
+  seats          BodySeat[]
+  /// The small parts that go with it: a holder's nut and stud, a body's screws.
+  parts          ComponentPart[] @relation("PartOwner")
+  partOf         ComponentPart[] @relation("PartItem")
+
+  @@unique([manufacturer, partNumber])
+  @@index([kind])
+}
+
+/// Where a body takes inserts, and how many. Which ones are in it is each RTA's
+/// own (RtaInsert): another kind of inserts is another RTA.
+model BodySeat {
+  bodyId String
+  body   ComponentItem @relation(fields: [bodyId], references: [id], onDelete: Cascade)
+  /// "" when the body takes one kind; "Center" / "Outer" when it takes two.
+  seat   String        @default("")
+  qty    Int           @default(1)
+
+  @@id([bodyId, seat])
+}
+
+/// A part that always goes with a holder, extension or body (nut, pull stud,
+/// insert screw, wrench), so it's on the parts list of every RTA that uses it.
+model ComponentPart {
+  ownerId String
+  owner   ComponentItem @relation("PartOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  partId  String
+  part    ComponentItem @relation("PartItem", fields: [partId], references: [id])
+  qty     Int           @default(1)
+
+  @@id([ownerId, partId])
+  @@index([partId])
+}
+
+enum InventoryTxnType {
+  /// +shelf
+  RECEIVE
+  /// shelf → inBuilds
+  BUILD_ALLOCATE
+  /// inBuilds → shelf (cutter still good)
+  TEARDOWN_RETURN
+  /// inBuilds → gone (worn/broken cutter thrown out; no regrinds)
+  CONSUME
+  /// shelf → gone
+  SCRAP
+  /// physical count correction
+  COUNT_ADJUST
+}
+
+/// The inventory ledger. ComponentItem's qty columns are a cache of it.
+model InventoryTxn {
+  id         String           @id @default(cuid())
+  itemId     String
+  item       ComponentItem    @relation(fields: [itemId], references: [id])
+  type       InventoryTxnType
+  qty        Int
+  /// Which build consumed or returned it.
+  rtaBuildId String?
+  rtaBuild   RtaBuild?        @relation(fields: [rtaBuildId], references: [id])
+  note       String?
+  createdAt  DateTime         @default(now())
+
+  @@index([itemId, createdAt])
+}
+
+// ─── Storage ──────────────────────────────────────────────
+
+/// Bins are numbered straight through the cabinet. A drawer is a range of
+/// bins, and drawers can hold different numbers of bins.
+model StorageDrawer {
+  id            String   @id @default(cuid())
+  cabinet       String   @default("1")
+  number        Int      @unique
+  firstBin      Int      @unique
+  /// No overlap with other drawers (checked in the app).
+  lastBin       Int
+  /// Optional fit limits, used to suggest bins a new tool fits in.
+  maxDiameterMm Decimal? @db.Decimal(10, 4)
+  maxLengthMm   Decimal? @db.Decimal(10, 4)
+  note          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+enum BinStatus {
+  /// Held for a replacement tool while the old one is used up.
+  RESERVED
+  OPEN
+  ENDED
+}
+
+/// Which cutter is in which bin, with history. A bin with no OPEN or
+/// RESERVED row is free. Partial unique indexes (migration): one
+/// open/reserved row per bin, one OPEN row per item.
+model BinAssignment {
+  id        String        @id @default(cuid())
+  binNumber Int
+  itemId    String
+  item      ComponentItem @relation(fields: [itemId], references: [id])
+  status    BinStatus
+  startedAt DateTime?
+  endedAt   DateTime?
+  /// "replaced by CT #305", "retired"
+  endReason String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([binNumber])
+  @@index([itemId])
+}
+
+/// Tool cart / rack for prebuilt RTAs when they're out of the machine.
+model ToolRack {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  positions Int      @default(100)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  rtas RtaDefinition[]
+}
+
+// ─── RTAs ──────────────────────────────────────────────────
+
+enum StockingStatus {
+  /// Kept assembled; its length is only for its own slot.
+  PREBUILT
+  /// Built and touched off when a job needs it.
+  BUILD_ON_DEMAND
+  /// Built for one job in a T2–20 slot; no RTA # until kept.
+  JOB_TEMP
+  RETIRED
+}
+
+/// How the Haas's tool table has a pocket marked for a tool.
+enum ChangerSize {
+  /// 4 lb or more.
+  HEAVY
+  /// Over 2.5" across: both pockets beside it stay empty. Counts as heavy too.
+  LARGE
+}
+
+enum TouchOffMethod {
+  AUTO
+  /// Cutter Ø over the OTS limit (10 mm), odd shapes, face mills.
+  MANUAL
+}
+
+/// A rotating tool assembly recipe: holder + optional collet + 0..n
+/// extensions + cutter + stickout. Changing any part or the stickout makes
+/// a different RTA (enforced by `signature`).
+model RtaDefinition {
+  id                   String          @id @default(cuid())
+  /// Permanent, never reused. Null only while JOB_TEMP (not kept yet).
+  rtaNumber            Int?            @unique
+  /// JOB_TEMP: the job / Fusion doc it was made for.
+  jobLabel             String?
+  /// Home rack position (prebuilt), reserved while it's in the machine.
+  rackId               String?
+  rack                 ToolRack?       @relation(fields: [rackId], references: [id])
+  rackPosition         Int?
+  /// Cutter name + what it's for:
+  /// `1/4" 5FL R.015 F Rough`. Not unique; the RTA # is the identity.
+  name                 String
+  /// What it's for: "Non-Ferrous", "Ferrous", "Stainless" (src/lib/materials.ts).
+  /// One without feeds and speeds still needs them.
+  materials            String[]        @default([])
+  /// LBS that belongs to the assembly rather than the cutter: a face mill on
+  /// an arbor, measured below the CAT40 flange (the Ripper Mills).
+  lbsMm                Decimal?        @db.Decimal(10, 4)
+  /// The name the tool had in Fusion, kept so old names still find it.
+  fusionName           String?
+  holderId             String
+  holder               ComponentItem   @relation("RtaHolder", fields: [holderId], references: [id])
+  colletId             String?
+  collet               ComponentItem?  @relation("RtaCollet", fields: [colletId], references: [id])
+  cutterId             String
+  cutter               ComponentItem   @relation("RtaCutter", fields: [cutterId], references: [id])
+  /// Holder nose to tip, as Fusion has it. With an extension that's the
+  /// extension's stickout plus the cutter's.
+  stickoutMm           Decimal         @db.Decimal(10, 4)
+  /// The collet's type; its series and size come from the holder and the shank.
+  /// Null: nobody has said. Not part of the identity.
+  colletType           ColletType?
+  /// The collet's size when it can't be worked out from the shank.
+  colletSizeMm         Decimal?        @db.Decimal(10, 4)
+  /// Keeps RTAs with the same parts and stickout apart on purpose, e.g. a
+  /// rougher and a finisher on one cutter so wear and builds stay separate.
+  /// Part of the signature. Null for almost every RTA.
+  variant              String?
+  /// Hash of (holder, collet, ordered extensions, cutter, inserts, stickout, variant):
+  /// "same parts + same stickout = same RTA" unless a variant says otherwise
+  /// (src/lib/signature.ts).
+  signature            String          @unique
+  stockingStatus       StockingStatus
+  /// Holder gauge length + extensions + stickout, from the components.
+  nominalGaugeLengthMm Decimal?        @db.Decimal(10, 4)
+  /// Derived from cutter Ø vs Machine.programMeasuresUpToMm; stored so it
+  /// can be overridden.
+  touchOff             TouchOffMethod  @default(AUTO)
+  /// Large or heavy in the tool changer. Null for a normal tool.
+  changerSize          ChangerSize?
+  /// Identity in Fusion (import + publish), so existing documents still match.
+  fusionGuid           String?         @unique
+  /// RETIRED by "Replace cutter": the guid it had. Fusion's tool was edited in
+  /// place, so the replacement has the guid now, but old programs still carry
+  /// it with this RTA's cutter (src/lib/changeover/plan.ts).
+  formerFusionGuid     String?
+  /// The T# the tool had in Fusion's Standard Tools at import. Kept for
+  /// traceability when the RTA # had to differ (T1 / T198 clashes).
+  fusionToolNumber     Int?
+  /// The slot this prebuilt RTA lives in: a permanent number, or the probe's.
+  /// Not always its RTA #: a replacement gets a new RTA # and takes over the
+  /// old one's slot. Null for guests, build-on-demand, job and retired RTAs.
+  residentToolNumber   Int?            @unique
+  notes                String?
+  supersededById       String?
+  supersededBy         RtaDefinition?  @relation("RtaSupersedes", fields: [supersededById], references: [id])
+  supersedes           RtaDefinition[] @relation("RtaSupersedes")
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+
+  extensions      RtaExtension[]
+  inserts         RtaInsert[]
+  builds          RtaBuild[]
+  cuttingData     CuttingData[]
+  changeoverLines ChangeoverLine[]
+
+  @@unique([rackId, rackPosition])
+  @@index([stockingStatus])
+  @@index([formerFusionGuid])
+}
+
+/// The insert in each seat of an RTA whose cutter is a BODY. Another insert is another RTA.
+model RtaInsert {
+  rtaDefinitionId String
+  rtaDefinition   RtaDefinition @relation(fields: [rtaDefinitionId], references: [id], onDelete: Cascade)
+  seat            String        @default("")
+  insertId        String
+  insert          ComponentItem @relation(fields: [insertId], references: [id])
+
+  @@id([rtaDefinitionId, seat])
+  @@index([insertId])
+}
+
+/// An RTA's extensions, ordered spindle → tip.
+model RtaExtension {
+  rtaDefinitionId String
+  rtaDefinition   RtaDefinition @relation(fields: [rtaDefinitionId], references: [id], onDelete: Cascade)
+  sequence        Int
+  extensionId     String
+  extension       ComponentItem @relation(fields: [extensionId], references: [id])
+  /// How far it sticks out of the holder (or of the extension before it).
+  stickoutMm      Decimal       @db.Decimal(10, 4)
+
+  @@id([rtaDefinitionId, sequence])
+}
+
+enum BuildStatus {
+  BUILT
+  TORN_DOWN
+}
+
+enum MeasureSource {
+  OTS_AUTO
+  OTS_MANUAL
+  IMPORTED
+  /// Computed or copied from Fusion; not a measurement.
+  NOMINAL
+  /// Read from the control's offset table over MTConnect (a touch-off or an
+  /// offset someone entered), or adopted from it on the machine screen.
+  CONTROL
+}
+
+/// One physical assembly of an RTA definition, carrying its measured gauge
+/// length and its own wear. A rebuild is a new build. Partial unique index
+/// (migration): one BUILT row per definition — no sister tools.
+model RtaBuild {
+  id                  String         @id @default(cuid())
+  rtaDefinitionId     String
+  rtaDefinition       RtaDefinition  @relation(fields: [rtaDefinitionId], references: [id])
+  /// "#283 build 4"
+  buildSeq            Int
+  status              BuildStatus
+  builtAt             DateTime
+  tornDownAt          DateTime?
+  measuredLengthMm    Decimal?       @db.Decimal(10, 4)
+  measuredAt          DateTime?
+  measuredOnMachineId String?
+  measuredOnMachine   Machine?       @relation(fields: [measuredOnMachineId], references: [id])
+  measureSource       MeasureSource?
+  /// Length was captured and the build hasn't been opened since.
+  lengthTrusted       Boolean        @default(false)
+  /// Put together in the app and not touched off since, so any length on the
+  /// control belongs to whatever was in the slot before. Cleared by the
+  /// poller when a new length arrives. Imported builds start false: they were
+  /// on the machine before the app was.
+  needsTouchOff       Boolean        @default(false)
+  /// Wear belongs to the build: tuned once, restored on every reload,
+  /// starts at 0 on a new build. Diameter geometry is never used.
+  lengthWearMm        Decimal        @default(0) @db.Decimal(10, 4)
+  diameterWearMm      Decimal        @default(0) @db.Decimal(10, 4)
+  wearCapturedAt      DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  slots         ToolSlot[]
+  slotEvents    SlotEvent[]
+  inventoryTxns InventoryTxn[]
+
+  @@unique([rtaDefinitionId, buildSeq])
+}
+
+// ─── Machines and slots ────────────────────────────────────
+
+model Machine {
+  id                   String    @id @default(cuid())
+  /// From quicktool.config.json
+  name                 String    @unique
+  /// How it's read: a name from src/lib/machine-connections, or "none"
+  connection           String
+  /// An address, or a file's path
+  host                 String
+  port                 Int
+  pocketCount          Int
+  offsetCount          Int
+  probeToolNumber      Int
+  flexFirst            Int
+  flexLast             Int
+  residentFirst        Int
+  /// 0: every tool is touched off by hand.
+  programMeasuresUpToMm Decimal  @db.Decimal(10, 4)
+  /// The fastest you let it turn, not what the spindle can do.
+  maxSpindleRpm        Int
+  /// How far a length may be off and still be the same.
+  lengthMatchTolMm     Decimal   @db.Decimal(10, 4)
+  /// MTConnect poll state (src/lib/machine/poll.ts). Times are this app's
+  /// clock, never the control's.
+  lastPolledAt         DateTime?
+  /// Set when the last poll failed; cleared by the next good one.
+  lastPollError        String?
+  lastGoodPollAt       DateTime?
+  availability         String?
+  controllerMode       String?
+  runStatus            String?
+  program              String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  slots           ToolSlot[]
+  readings        MachineReading[]
+  changeoverPlans ChangeoverPlan[]
+  measuredBuilds  RtaBuild[]
+}
+
+enum SlotKind {
+  PROBE
+  FLEX
+  RESIDENT
+}
+
+/// A tool number on one machine, with its offset register (H = D = T).
+model ToolSlot {
+  id                String          @id @default(cuid())
+  machineId         String
+  machine           Machine         @relation(fields: [machineId], references: [id])
+  toolNumber        Int
+  kind              SlotKind
+  /// Occupant: any build, JOB_TEMP ones included.
+  rtaBuildId        String?
+  rtaBuild          RtaBuild?       @relation(fields: [rtaBuildId], references: [id])
+  assignedAt        DateTime?
+  /// Which changeover put it here (flex).
+  assignedForPlanId String?
+  assignedForPlan   ChangeoverPlan? @relation(fields: [assignedForPlanId], references: [id])
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  events SlotEvent[]
+
+  @@unique([machineId, toolNumber])
+  /// An RTA occupies at most one slot per machine.
+  @@unique([machineId, rtaBuildId])
+}
+
+enum SlotEventType {
+  ASSIGN
+  RELEASE
+  MEASURED
+  WEAR_CAPTURED
+  POCKET_IN
+  POCKET_OUT
+  /// The control's length for this slot was set to 0 (zeroed to be touched
+  /// off again, or the tool was pulled).
+  OFFSET_CLEARED
+}
+
+/// The in/out record: "when did #283 last go in, and which slot?" is one query.
+model SlotEvent {
+  id         String        @id @default(cuid())
+  slotId     String
+  slot       ToolSlot      @relation(fields: [slotId], references: [id])
+  type       SlotEventType
+  rtaBuildId String?
+  rtaBuild   RtaBuild?     @relation(fields: [rtaBuildId], references: [id])
+  lengthMm   Decimal?      @db.Decimal(10, 4)
+  /// "SPINDLE" | "12" | null
+  pocket     String?
+  /// "user", "mtconnect", "toolswap"
+  source     String
+  /// App server time, never MTConnect's clock.
+  createdAt  DateTime      @default(now())
+
+  @@index([slotId, createdAt])
+  @@index([rtaBuildId, createdAt])
+}
+
+/// Latest MTConnect reading per tool number; history lives in SlotEvent.
+model MachineReading {
+  machineId          String
+  machine            Machine  @relation(fields: [machineId], references: [id])
+  toolNumber         Int
+  /// null = not in the changer
+  pocket             String?
+  toolType           String
+  lengthMm           Decimal? @db.Decimal(10, 4)
+  lengthWearMm       Decimal? @db.Decimal(10, 4)
+  /// Should always be 0 in this shop; non-zero is flagged as a probable
+  /// mis-entry.
+  diameterGeometryMm Decimal? @db.Decimal(10, 4)
+  diameterWearMm     Decimal? @db.Decimal(10, 4)
+  diameterMm         Decimal? @db.Decimal(10, 4)
+  readAt             DateTime
+
+  @@id([machineId, toolNumber])
+}
+
+// ─── Feeds and speeds ──────────────────────────────────────
+
+/// One material + operation on an RTA ("Non-Ferrous", "Wall finishing"). This
+/// is the master; Fusion's presets in Standard Tools are brought in line with it. Where Fusion works one number out from
+/// another, the one that was typed is stored and the other is null: rpm or
+/// surface speed, feed per tooth or per minute, plunge per rev or per minute.
+model CuttingData {
+  id               String        @id @default(cuid())
+  rtaDefinitionId  String
+  rtaDefinition    RtaDefinition @relation(fields: [rtaDefinitionId], references: [id])
+  /// Order on the page; Fusion's order to begin with.
+  position         Int
+  /// "Non-Ferrous", "Ferrous" or "Stainless" (src/lib/materials.ts). Null: Fusion's name didn't say, and nobody has yet.
+  material         String?
+  /// "Roughing", "Wall finishing", … Null: the tool's only use in that material.
+  operation        String?
+  rpm              Decimal?      @db.Decimal(14, 6)
+  surfaceMPerMin   Decimal?      @db.Decimal(14, 6)
+  feedPerToothMm   Decimal?      @db.Decimal(14, 6)
+  feedMmPerMin     Decimal?      @db.Decimal(14, 6)
+  plungePerRevMm   Decimal?      @db.Decimal(14, 6)
+  plungeMmPerMin   Decimal?      @db.Decimal(14, 6)
+  rampMmPerMin     Decimal?      @db.Decimal(14, 6)
+  retractMmPerMin  Decimal?      @db.Decimal(14, 6)
+  /// Fusion's word: flood, tool (through), air, disabled, …
+  coolant          String
+  /// Depth and width of cut. Only here: Fusion's presets aren't given any.
+  depthMm          Decimal?      @db.Decimal(14, 6)
+  widthMm          Decimal?      @db.Decimal(14, 6)
+  notes            String?
+  /// What the preset is called in Fusion.
+  presetName       String
+  /// The preset in Fusion; null until it's been sent there.
+  fusionPresetGuid String?
+  /// The preset's numbers when Fusion was last read, and the size and flutes it
+  /// had then (Seen). A line that differs has a change Fusion doesn't have yet.
+  fusionSeen       Json?
+  /// The line before it followed a change made in Fusion (Followed), until the
+  /// you have seen it. An open Tool Library window can undo a send this way.
+  followedFrom     Json?
+  /// Deleted here, and still in Fusion until the next send.
+  removedAt        DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  // A preset's guid is only unique within its tool: Fusion copies it along with the tool.
+  @@unique([rtaDefinitionId, fusionPresetGuid])
+}
+
+/// Which reading of Fusion the feeds and speeds are in step with, so an older
+/// copy of data/standard-tools.json (it's in git) can't turn them back. One row.
+model FeedReading {
+  id         Int      @id @default(1)
+  capturedAt DateTime
+}
+
+// ─── Changeover plans / Tool Swap ──────────────────────────
+
+enum PlanStatus {
+  DRAFT
+  LOADING
+  VERIFIED
+  DONE
+  CANCELLED
+}
+
+enum LineAction {
+  /// In the carousel, offset good.
+  READY
+  /// Offset on the control, tool on the shelf → put it in the carousel.
+  LOAD_POCKET
+  /// Build-on-demand → build, flex slot, touch off.
+  BUILD_TOUCH_OFF
+  /// Can't build: component(s) not on the shelf.
+  SHORTAGE
+  /// Not in the library → JOB_TEMP build in T2–20, touch off.
+  JOB_BUILD
+}
+
+model ChangeoverPlan {
+  id           String     @id @default(cuid())
+  machineId    String
+  machine      Machine    @relation(fields: [machineId], references: [id])
+  /// Fusion document + setup names.
+  title        String
+  status       PlanStatus
+  /// The Fusion document and setups it was made from.
+  documentName String?
+  /// Fusion's permanent id for that document (the same in every version);
+  /// null for one that was never saved. Names repeat and change.
+  documentId   String?
+  setups       String[]
+  /// Why the plan can't be used as is (e.g. more than 19 flex tools).
+  errors       String[]
+  /// Carousel tools to take out: [{ toolNumber, reason }].
+  removals     Json       @default("[]")
+  /// Last time Prepare wrote this plan's numbers into the Fusion document.
+  preparedAt   DateTime?
+  loadingAt    DateTime?
+  verifiedAt   DateTime?
+  closedAt     DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  lines ChangeoverLine[]
+  slots ToolSlot[]
+
+  @@index([documentId])
+}
+
+/// A job tool after the job.
+enum JobToolDisposition {
+  /// Kept as a new RTA and left assembled (PREBUILT), with its length and wear.
+  KEPT_BUILT
+  /// Kept as a new RTA, taken apart (BUILD_ON_DEMAND): the recipe stays.
+  KEPT_RECIPE
+  /// Taken apart; nothing added to the library.
+  DISCARDED
+}
+
+enum LineStatus {
+  /// Waiting on the machine.
+  OPEN
+  /// Seen on the control: verified, touched off, or in the carousel.
+  DONE
+}
+
+model ChangeoverLine {
+  id                 String              @id @default(cuid())
+  planId             String
+  plan               ChangeoverPlan      @relation(fields: [planId], references: [id], onDelete: Cascade)
+  rtaDefinitionId    String?
+  rtaDefinition      RtaDefinition?      @relation(fields: [rtaDefinitionId], references: [id])
+  /// Slot assigned for this job: the T, H and D Prepare writes into the document.
+  toolNumber         Int?
+  action             LineAction
+  manualTouchOff     Boolean             @default(false)
+  shortageNote       String?
+  /// The document tool this line serves.
+  fusionGuid         String
+  documentToolNumber Int?
+  description        String
+  diameterMm         Decimal?            @db.Decimal(10, 4)
+  stickoutMm         Decimal?            @db.Decimal(10, 4)
+  setups             String[]
+  /// The RTA isn't built: build it before touching off.
+  needsBuild         Boolean             @default(false)
+  /// The guest RTA this line's slot is taken from.
+  evictsRtaId        String?
+  notes              String[]
+  /// The document's copy doesn't match the library's tool (stickout,
+  /// diameter, or the number belongs to another RTA): why, and to update it
+  /// from the library in Fusion. Null when it matches.
+  outOfDate          String?
+  /// The document tool as Fusion gave it (tool.toJson()), so a job tool can
+  /// be kept as an RTA later.
+  toolJson           Json?
+  /// JOB_BUILD lines: what happened to the job tool when the job was done.
+  /// Keeping it sets rtaDefinitionId to the new RTA.
+  disposition        JobToolDisposition?
+  status             LineStatus          @default(OPEN)
+  /// The length the control showed when the line was done.
+  controlLengthMm    Decimal?            @db.Decimal(10, 4)
+  doneAt             DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  @@index([planId])
+}
+
+// ─── Fusion import ───────────────────────────────────────────
+
+/// A decision made on the import review screen, keyed by the review item's
+/// stable key so it survives re-runs of the import (src/lib/import/plan.ts).
+model ImportResolution {
+  id        String   @id @default(cuid())
+  /// e.g. "holder-variant:<library holder guid>:100.000"
+  reviewKey String   @unique
+  /// One of the review item's option ids.
+  choice    String
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// One committed run of the Standard Tools import.
+model ImportRun {
+  id              String    @id @default(cuid())
+  /// "fusion:Standard Tools"
+  source          String
+  /// When the Fusion snapshot was captured (scripts/capture-fusion.ts).
+  snapshotTakenAt DateTime?
+  /// Counts created / updated / skipped / still in review.
+  summary         Json
+  createdAt       DateTime  @default(now())
+}

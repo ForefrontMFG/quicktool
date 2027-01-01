@@ -1,0 +1,27 @@
+{
+  "timeZone": null,
+  "machine": {
+    "name": "Mill 1",
+    "connection": "none",
+    "port": null,
+    "pocketCount": 30,
+    "highestTool": 200,
+    "jobTools": { "first": 2, "last": 20 },
+    "probeTool": 1,
+    "maxSpindleRpm": 10000,
+    "lengthToleranceMm": 0.05,
+    "largeOverMm": 63.5,
+    "programMeasuresUpToMm": 0
+  },
+  "fusion": {
+    "vendorAliases": {},
+    "numberKeepers": {},
+    "guidAliases": {},
+    "leaveOut": {}
+  },
+  "feeds": {
+    "plungeMmPerMin": null,
+    "smallPockets": null,
+    "startingPoints": null
+  }
+}

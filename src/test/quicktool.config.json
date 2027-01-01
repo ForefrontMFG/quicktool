@@ -1,0 +1,25 @@
+{
+  "timeZone": "America/New_York",
+  "machine": {
+    "name": "Mill 1",
+    "connection": "haas-mtconnect",
+    "port": null,
+    "pocketCount": 30,
+    "highestTool": 200,
+    "jobTools": { "first": 2, "last": 20 },
+    "probeTool": 1,
+    "maxSpindleRpm": 10000,
+    "lengthToleranceMm": 0.05,
+    "largeOverMm": 63.5,
+    "programMeasuresUpToMm": 10
+  },
+  "fusion": { "vendorAliases": { "Acmetl": "Acmetal" }, "numberKeepers": {}, "guidAliases": {}, "leaveOut": {} },
+  "feeds": {
+    "plungeMmPerMin": 1000,
+    "smallPockets": { "underTimesDiameter": 2, "shareOfFinishingFeed": 0.5 },
+    "startingPoints": {
+      "Non-Ferrous": { "rough": { "surfaceMPerMin": 100, "feedShareOfDiameter": 0.01, "stepover": 0.5 }, "finish": { "surfaceMPerMin": 120, "feedShareOfDiameter": 0.005, "stepover": null } },
+      "Ferrous": { "rough": { "surfaceMPerMin": 50, "feedShareOfDiameter": 0.004, "stepover": 0.1 } }
+    }
+  }
+}

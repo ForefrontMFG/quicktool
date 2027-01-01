@@ -30,7 +30,7 @@ git commit -m "What changed and why"
 git push -u origin short-name-for-the-change
 ```
 
-Open a pull request on GitHub, and say in it that the checks above pass.
+Open a pull request on GitHub. Its tests run by themselves, and it can be merged once they pass.
 Delete the branch afterwards.
 
 To run the quick tests before every push:
